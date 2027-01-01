@@ -1,4 +1,5 @@
 import type { IncomingMessage } from "node:http"
+import { B4AppError } from "@b4run/core"
 import type {
   B4Middleware,
   MiddlewareAfterHook,
@@ -34,6 +35,9 @@ function isMiddlewareDefinition(value: unknown): value is MiddlewareDefinition {
   )
 }
 
+/** The `after` hook for one route, by registered id; `undefined` when it does not apply there. */
+export type MiddlewareAfterFor = (routeId: string) => MiddlewareAfterHook | undefined
+
 /** A middleware bound to one runtime: its handler, and the shutdown hook the runtime owns. */
 export interface BoundMiddleware {
   /**
@@ -43,11 +47,12 @@ export interface BoundMiddleware {
    */
   readonly handler: MiddlewareHandler | undefined
   /**
-   * The final-message hook, with the same lazy `setup` folded in. `undefined`
-   * for a plain function and for a definition without one — the AG-UI handler
-   * then leaves the run stream untouched. See `MiddlewareDefinition.after`.
+   * Finds the final-message hook for a route, with the same lazy `setup`
+   * folded in. `undefined` for a plain function and for a definition without
+   * one, and it answers `undefined` for a route outside `after.routes`: the
+   * run is then left untouched. See `MiddlewareDefinition.after`.
    */
-  readonly after: MiddlewareAfterHook | undefined
+  readonly afterFor: MiddlewareAfterFor | undefined
   /** Idempotent; see `MiddlewareDefinition.dispose` for when the hook runs. */
   readonly dispose: () => Promise<void>
 }
@@ -65,9 +70,9 @@ export function bindMiddleware(
   middleware: B4Middleware | undefined,
   ctx: MiddlewareSetupContext,
 ): BoundMiddleware {
-  if (!middleware) return { after: undefined, dispose: NO_DISPOSE, handler: undefined }
+  if (!middleware) return { afterFor: undefined, dispose: NO_DISPOSE, handler: undefined }
   if (typeof middleware === "function") {
-    return { after: undefined, dispose: NO_DISPOSE, handler: middleware }
+    return { afterFor: undefined, dispose: NO_DISPOSE, handler: middleware }
   }
 
   const { after, dispose, handle, setup } = middleware
@@ -101,12 +106,21 @@ export function bindMiddleware(
   // `handle` has always run (and so `setup` has succeeded) by the time a run
   // finishes, so this await is normally a no-op; it exists so the hook can
   // never observe a disposed or never-set-up middleware.
-  const boundAfter: MiddlewareAfterHook | undefined = after
-    ? async (run) => {
-        await ensureSetup()
-        return await after(run)
-      }
-    : undefined
+  const bindAfter = (hook: MiddlewareAfterHook): MiddlewareAfterHook => {
+    return async (run) => {
+      await ensureSetup()
+      return await hook(run)
+    }
+  }
+  let afterFor: MiddlewareAfterFor | undefined
+  if (typeof after === "function") {
+    const bound = bindAfter(after)
+    afterFor = () => bound
+  } else if (after) {
+    const bound = bindAfter(after.run)
+    const routes = new Set(after.routes)
+    afterFor = (routeId) => (routes.has(routeId) ? bound : undefined)
+  }
 
   const performDispose = async (): Promise<void> => {
     // An in-flight setup may still be opening the resource: wait for it to
@@ -117,12 +131,52 @@ export function bindMiddleware(
   }
 
   return {
-    after: boundAfter,
+    afterFor,
     dispose: () => {
       disposing ??= performDispose()
       return disposing
     },
     handler,
+  }
+}
+
+function invalidAfter(detail: string): B4AppError {
+  return new B4AppError(`Invalid middleware after:\n${detail}`, "B4_E1012")
+}
+
+/**
+ * Refuse a middleware whose `after` cannot be honored as written: a wrong
+ * shape, or a `routes` entry that names no registered route, which would leave
+ * the hook off the route the author meant. Server startup and `b4 check` both
+ * call this.
+ */
+export function validateMiddlewareAfter(
+  middleware: B4Middleware | undefined,
+  routeIds: readonly string[],
+): void {
+  if (!middleware || typeof middleware === "function") return
+  // A middleware file may be untyped JavaScript.
+  const after: unknown = middleware.after
+  if (after === undefined || after === null || typeof after === "function") return
+  if (typeof after !== "object") {
+    throw invalidAfter("after must be a function, or an object with routes and run.")
+  }
+  const { routes, run } = after as { readonly routes?: unknown; readonly run?: unknown }
+  if (typeof run !== "function") throw invalidAfter("after.run must be a function.")
+  if (!Array.isArray(routes) || !routes.every((route) => typeof route === "string")) {
+    throw invalidAfter(
+      "after.routes must be an array of route ids. To run the hook on every route, set after to the function itself.",
+    )
+  }
+  if (routes.length === 0) {
+    throw invalidAfter("after.routes is empty, so the hook would never run. Remove after instead.")
+  }
+  const unknown = routes.filter((route) => !routeIds.includes(route))
+  if (unknown.length > 0) {
+    throw invalidAfter(
+      `after.routes names no registered route: ${unknown.map((route) => JSON.stringify(route)).join(", ")}. ` +
+        `Registered routes: ${[...routeIds].sort().join(", ") || "none"}.`,
+    )
   }
 }
 

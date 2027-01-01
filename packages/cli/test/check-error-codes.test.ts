@@ -101,6 +101,38 @@ describe("b4 check emits error codes", () => {
     expect(result.exitCode).toBe(0)
   })
 
+  const middleware = (after: string) => ({
+    "src/middleware.ts": `export default { handle: () => ({ action: "continue" }), after: ${after} }\n`,
+  })
+
+  test("an unknown route in middleware after.routes → [B4_E1012] with docs link", async () => {
+    const appRoot = await createFixtureApp(middleware(`{ routes: ["/helo"], run: () => {} }`))
+    const result = await invoke(["check", "--cwd", appRoot])
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain('after.routes names no registered route: "/helo"')
+    expect(result.stderr).toContain("Registered routes: /hello")
+    expect(result.stderr).toContain("[B4_E1012]")
+    expect(result.stderr).toContain("https://b4.run/docs/middleware#choosing-the-routes")
+  })
+
+  test("a valid middleware after passes check in either form", async () => {
+    for (const after of [`{ routes: ["/hello"], run: () => {} }`, "() => {}"]) {
+      const result = await invoke(["check", "--cwd", await createFixtureApp(middleware(after))])
+      expect(result.stderr).toBe("")
+      expect(result.exitCode).toBe(0)
+    }
+  })
+
+  test("middleware that can't load here is reported, and check still passes", async () => {
+    const appRoot = await createFixtureApp({
+      "src/middleware.ts": 'throw new Error("JWT_SECRET is not set")\n',
+    })
+    const result = await invoke(["check", "--cwd", appRoot])
+    expect(result.exitCode).toBe(0)
+    expect(result.stdout).toContain("middleware: not checked")
+    expect(result.stdout).toContain("JWT_SECRET is not set")
+  })
+
   test("invalid delegation policy → [B4_E1004] with docs link", async () => {
     const appRoot = await createFixtureApp({
       "src/app/hello/index.ts": `import { agent } from "@b4run/sdk"
