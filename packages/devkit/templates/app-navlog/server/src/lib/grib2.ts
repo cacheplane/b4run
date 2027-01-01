@@ -34,6 +34,7 @@ export interface LatLonGrid {
 const HOUR_MS = 3_600_000
 
 /** GRIB integers carry their sign in the top bit, not as two's complement. */
+const signed8 = (raw: number): number => (raw & 0x80 ? -(raw & 0x7f) : raw)
 const signed16 = (raw: number): number => (raw & 0x8000 ? -(raw & 0x7fff) : raw)
 const signed32 = (raw: number): number => (raw >= 0x8000_0000 ? -(raw - 0x8000_0000) : raw)
 
@@ -96,6 +97,11 @@ function parseMessage(view: DataView, start: number, length: number): GribField 
   expect(view.getUint16(gridAt + 12) === 0, `grid template ${view.getUint16(gridAt + 12)}`)
   // Wind components run east and north, not along the grid.
   expect((view.getUint8(gridAt + 54) & 0x08) === 0, "winds relative to the grid")
+  // With the usual basic angle, positions are in millionths of a degree.
+  for (const offset of [38, 42]) {
+    const unit = view.getUint32(gridAt + offset)
+    expect(unit === 0 || unit === 0xffff_ffff, `basic angle or subdivisions ${unit}`)
+  }
   const scan = view.getUint8(gridAt + 71)
   expect((scan & 0xb0) === 0, `scanning mode ${scan}`)
   const grid: LatLonGrid = {
@@ -110,7 +116,7 @@ function parseMessage(view: DataView, start: number, length: number): GribField 
   const product = section(4)
   expect(view.getUint16(product + 7) === 0, `product template ${view.getUint16(product + 7)}`)
   expect(view.getUint8(product + 17) === 1, "a forecast time that is not in hours")
-  const levelScale = view.getInt8(product + 23)
+  const levelScale = signed8(view.getUint8(product + 23))
 
   const packing = section(5)
   const count = view.getUint32(packing + 5)
@@ -123,6 +129,8 @@ function parseMessage(view: DataView, start: number, length: number): GribField 
   const bits = view.getUint8(packing + 19)
 
   const data = section(7) + 5
+  const packedBytes = view.getUint32(section(7)) - 5
+  expect(packedBytes === Math.ceil((count * bits) / 8), `${packedBytes} bytes of packed values`)
   const values: number[] = []
   for (let i = 0; i < count; i++) {
     let packed = 0

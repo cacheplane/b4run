@@ -1,6 +1,6 @@
 import type { B4ToolContext, ToolDisplay } from "@b4run/sdk"
 import { assertFlightPlan, flightPlanLine, formatFplMessage, withPilotItems } from "../lib/fpl.js"
-import { flightPlanNamed, navlogInThread, shownNavlogId } from "../lib/thread-navlogs.js"
+import { navlogInThread, navlogNamed, shownNavlogId } from "../lib/thread-navlogs.js"
 
 /** A reference to the computed navlog, and the items only the pilot can give. */
 export interface FileFlightPlanInput {
@@ -24,6 +24,9 @@ export interface FiledFlightPlan {
  */
 const MAX_NAVLOG_AGE_MIN = 60
 
+const hasDeparted = ({ departureTimeUtc }: { readonly departureTimeUtc: string }): boolean =>
+  Date.parse(departureTimeUtc) < Date.now()
+
 /**
  * Record the ICAO flight plan of a computed navlog in the workspace. Code fills
  * in every item from that navlog, and refuses one with a NO-GO verdict floor,
@@ -45,7 +48,7 @@ export default async (input: FileFlightPlanInput, ctx: B4ToolContext): Promise<F
       `this navlog was computed ${ageMin} minutes ago, and only one computed under ${MAX_NAVLOG_AGE_MIN} minutes ago can be filed; compute the navlog again, brief the pilot on it, and file that one`,
     )
   }
-  if (Date.parse(navlog.departureTimeUtc) < Date.now()) {
+  if (hasDeparted(navlog)) {
     throw new Error(
       `this navlog's departure, ${navlog.departureTimeUtc}, has passed; ask the pilot for a new time and compute the navlog again`,
     )
@@ -66,11 +69,14 @@ export default async (input: FileFlightPlanInput, ctx: B4ToolContext): Promise<F
  * are checked when the call runs.
  */
 function filingLine(input: FileFlightPlanInput): string {
-  const computed = flightPlanNamed(input.navlogId)
-  if (computed === undefined) {
+  const navlog = navlogNamed(input.navlogId)
+  if (navlog === undefined) {
     return `File nothing: no computed navlog ${shownNavlogId(input.navlogId)}`
   }
-  const plan = withPilotItems(computed, input)
+  if (hasDeparted(navlog)) {
+    return `File nothing: the departure, ${navlog.departureTimeUtc}, has passed`
+  }
+  const plan = withPilotItems(navlog.flightPlan, input)
   try {
     assertFlightPlan(plan)
   } catch (error) {

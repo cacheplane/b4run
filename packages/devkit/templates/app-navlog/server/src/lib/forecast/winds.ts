@@ -4,7 +4,6 @@ import {
   type GridPoint,
   interpolateWind,
   PRESSURE_LEVELS_MB,
-  parseWindsGrid,
   type WindAtLevel,
   type WindLevel,
   type WindsGrid,
@@ -56,13 +55,24 @@ export interface WindsForecast {
 
 const pad = (n: number, width: number): string => String(n).padStart(width, "0")
 
+/**
+ * The western and eastern edge of the narrower band that holds the longitudes:
+ * counted from 0 to 360, or from -180 to 180 for a route across Greenwich.
+ */
+function westToEast(lons: readonly number[]): readonly [number, number] {
+  const band = (values: readonly number[]) => [Math.min(...values), Math.max(...values)] as const
+  const world = band(lons.map((lon) => (lon + 360) % 360))
+  const greenwich = band(lons.map((lon) => ((lon + 540) % 360) - 180))
+  return greenwich[1] - greenwich[0] < world[1] - world[0] ? greenwich : world
+}
+
 /** The GRIB filter's path for a run, a forecast hour and the whole-degree box around the points. */
 export function windsPath(runMs: number, hour: number, points: readonly LatLon[]): string {
   const run = new Date(runMs)
   const day = `${run.getUTCFullYear()}${pad(run.getUTCMonth() + 1, 2)}${pad(run.getUTCDate(), 2)}`
   const cycle = pad(run.getUTCHours(), 2)
   const lats = points.map(({ lat }) => lat)
-  const lons = points.map(({ lon }) => (lon + 360) % 360)
+  const [west, east] = westToEast(points.map(({ lon }) => lon))
   const query = new URLSearchParams({
     dir: `/gfs.${day}/${cycle}/atmos`,
     file: `gfs.t${cycle}z.pgrb2.0p25.f${pad(hour, 3)}`,
@@ -73,8 +83,8 @@ export function windsPath(runMs: number, hour: number, points: readonly LatLon[]
   query.set("subregion", "")
   query.set("toplat", String(Math.ceil(Math.max(...lats))))
   query.set("bottomlat", String(Math.floor(Math.min(...lats))))
-  query.set("leftlon", String(Math.floor(Math.min(...lons))))
-  query.set("rightlon", String(Math.ceil(Math.max(...lons))))
+  query.set("leftlon", String(Math.floor(west)))
+  query.set("rightlon", String(Math.ceil(east)))
   return `/cgi-bin/filter_gfs_0p25_1hr.pl?${query.toString()}`
 }
 
@@ -93,17 +103,13 @@ export async function fetchWinds(
     for (let i = 0; i < RUNS_TO_TRY; i++) {
       const runMs = newestRun(now) - i * RUN_EVERY_MS
       const forecastHours = (validMs - runMs) / HOUR_MS
-      const body = await gfs
-        .get(windsPath(runMs, forecastHours, points), signal)
+      const grid = await gfs
+        .get(windsPath(runMs, forecastHours, points), { runMs, validMs }, signal)
         .catch((error: unknown) => {
           if (error instanceof GfsNotPublished) return null
           throw error
         })
-      if (body === null) continue
-      const grid = parseWindsGrid(body)
-      if (grid.runMs !== runMs || grid.validMs !== validMs) {
-        throw new Error("the server answered with another run or hour")
-      }
+      if (grid === null) continue
       const use = { fromMs: validMs - STEP_MS / 2, toMs: validMs + STEP_MS / 2 }
       return { grid, forecastHours, use }
     }
@@ -161,8 +167,16 @@ export function cruiseWind(grid: WindsGrid, point: LatLon, altitudeFt: number): 
 
 const feet = (n: number): string => `${n.toLocaleString("en-US")} ft`
 
+/** Why a wind is for another level than the cruise, e.g. "Winds below 1,848 ft are not forecast". */
+export function otherLevel({ fallback, levelFt }: CruiseWind): string | null {
+  if (fallback === null) return null
+  // Under the lowest level is the ground; over the highest the model goes on, unasked.
+  return `Winds ${fallback} ${feet(levelFt)} are not ${fallback === "below" ? "forecast" : "requested"}`
+}
+
 /** The forecast note for a leg flown on another level's wind; null when it used the cruise's. */
 export function cruiseWindNote(leg: number, choice: CruiseWind): string | null {
-  if (choice.fallback === null) return null
-  return `Winds ${choice.fallback} ${feet(choice.levelFt)} are not forecast at ${choice.station}; leg ${leg} uses the ${feet(choice.levelFt)} wind there`
+  const why = otherLevel(choice)
+  if (why === null) return null
+  return `${why} at ${choice.station}; leg ${leg} uses the ${feet(choice.levelFt)} wind there`
 }

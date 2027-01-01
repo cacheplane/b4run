@@ -9,7 +9,7 @@ import {
   windsWindow,
 } from "../src/lib/forecast/winds.ts"
 import { gfs } from "../src/lib/gfs.ts"
-import { interpolateWind, parseWindsGrid, type WindLevel } from "../src/lib/winds-aloft.ts"
+import { interpolateWind, parseWindsGrid, type WindLevel, windAt } from "../src/lib/winds-aloft.ts"
 
 const KSTP = { lat: 44.9346, lon: -93.0603 }
 const KRST = { lat: 43.9083, lon: -92.49 }
@@ -65,6 +65,10 @@ describe("winds from captured GFS forecasts", () => {
     expect(cruiseWindNote(2, low)).toBe(
       "Winds below 8,219 ft are not forecast at 39.75N 107.00W; leg 2 uses the 8,219 ft wind there",
     )
+    const over = cruiseWind(grid, eagle, 17500)
+    expect(cruiseWindNote(2, over)).toMatch(
+      /^Winds above [\d,]+ ft are not requested at 39\.75N 107\.00W; leg 2 uses the [\d,]+ ft wind there$/,
+    )
     const high = cruiseWind(grid, eagle, 12000)
     expect(high).toMatchObject({ levelFt: 12000, fallback: null })
     expect(cruiseWindNote(2, high)).toBeNull()
@@ -75,6 +79,24 @@ describe("winds from captured GFS forecasts", () => {
     expect(`https://nomads.ncep.noaa.gov${windsPath(Date.UTC(2027, 0, 1), 15, [KSTP, KRST])}`).toBe(
       url,
     )
+  })
+
+  it("asks for the narrow band across Greenwich, and reads it back on both sides", () => {
+    const edges = (path: string) => {
+      const { searchParams } = new URL(path, "https://gfs.test")
+      return [searchParams.get("leftlon"), searchParams.get("rightlon")]
+    }
+    const london = { lat: 51.5, lon: -0.45 }
+    const calais = { lat: 50.96, lon: 1.95 }
+    const path = windsPath(Date.UTC(2027, 0, 1), 15, [london, calais])
+    expect(edges(path)).toEqual(["-1", "2"])
+    const url = new URL(path, "https://gfs.test")
+    const grid = parseWindsGrid(windsGrib(url, { dirDegTrue: 320, speedKt: 20 }))
+    expect(cruiseWind(grid, london, 4500).station).toBe("51.50N 0.50W")
+    expect(cruiseWind(grid, calais, 4500).station).toBe("51.00N 2.00E")
+    // Across the date line the band counted from 0 to 360 is the narrow one.
+    const dateLine = [179.5, -179.5].map((lon) => ({ lat: 10.5, lon }))
+    expect(edges(windsPath(0, 0, dateLine))).toEqual(["179", "181"])
   })
 
   it("throws when a level is missing rather than planning without it", () => {
@@ -96,8 +118,12 @@ describe("interpolateWind", () => {
   it("blends the components, so a turning wind is not averaged through the wrong side", () => {
     // From the north at 20 below, from the east at 20 above: northeast, and lighter.
     expect(interpolateWind(levels, 3000)).toEqual({ dirDegTrue: 45, speedKt: 14, tempC: -3 })
-    expect(interpolateWind(levels, 2000)).toEqual({ dirDegTrue: 0, speedKt: 20, tempC: -2 })
+    expect(interpolateWind(levels, 2000)).toEqual({ dirDegTrue: 360, speedKt: 20, tempC: -2 })
     expect(interpolateWind(levels, 4000)).toEqual({ dirDegTrue: 90, speedKt: 20, tempC: -4 })
+  })
+  it("reads north as 360, and 0 only when it is calm", () => {
+    expect(windAt(level(0, 0.05, -20))).toMatchObject({ dirDegTrue: 360, speedKt: 20 })
+    expect(windAt(level(0, 0, -0.4))).toMatchObject({ dirDegTrue: 0, speedKt: 0 })
   })
   it("has no answer outside the levels", () => {
     expect(interpolateWind(levels, 1999)).toBeNull()
@@ -184,6 +210,14 @@ describe("fetchWinds", () => {
     )
     // A server in trouble is not asked again for the older runs.
     expect(down).toHaveBeenCalledTimes(1)
+  })
+
+  it("asks again after an answer that is not a forecast, instead of keeping it", async () => {
+    const page = vi.fn(async () => new Response("<html>Maintenance</html>"))
+    vi.stubGlobal("fetch", page)
+    await expect(fetchWinds([KSTP], departure, now)).rejects.toThrow(/unsupported GRIB2 data/)
+    serve(() => 200)
+    await expect(fetchWinds([KSTP], departure, now)).resolves.toMatchObject({ forecastHours: 9 })
   })
 
   it("fails on an answer that is not a forecast", async () => {

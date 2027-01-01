@@ -82,10 +82,13 @@ to point them at a local stub instead.
 The winds aloft come from NOAA's Global Forecast System (GFS) through the NOMADS
 GRIB filter: a small GRIB2 file for the area of the route, read by
 `src/lib/grib2.ts`, with the wind interpolated to the cruise altitude at the
-nearest grid point, every quarter of a degree. (The text winds tables that
+nearest grid point, every quarter of a degree, from the nearest three-hour step,
+so a leg can use a forecast up to 90 minutes off. (The text winds tables that
 aviationweather.gov served were discontinued in November 2026.) The filter needs
 no key either. NOAA asks for ten seconds between requests, so the client waits
 that long and keeps each answer for an hour; a flight usually needs one or two.
+The wait is per process, so several instances do not share it. When the line is
+longer than about 45 seconds the tool says so instead of waiting.
 GFS is a forecast model, not an aviation product: get a standard briefing before
 a real flight. When no winds forecast is available `computeNavlog` fails and says
 so, and never assumes calm air. Set `B4_GFS_BASE_URL` to use a local stub, such

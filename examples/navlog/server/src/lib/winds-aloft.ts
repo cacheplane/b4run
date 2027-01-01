@@ -24,7 +24,7 @@ export interface WindLevel {
 }
 
 export interface WindAtLevel {
-  /** Where the wind is from, whole degrees. */
+  /** Where the wind is from, whole degrees: 360 is north, and 0 only goes with no wind. */
   readonly dirDegTrue: number
   readonly speedKt: number
   readonly tempC: number
@@ -101,12 +101,12 @@ export function parseWindsGrid(bytes: Uint8Array): WindsGrid {
   return { runMs: first.runMs, validMs: first.validMs, points }
 }
 
-/** A level's wind as a pilot reads it: whole degrees and knots, and 0 at 0 when it is calm. */
+/** A level's wind as a pilot reads it: whole degrees and knots, north as 360, and 0 at 0 when it is calm. */
 export function windAt(level: WindLevel): WindAtLevel {
   const speedKt = Math.round(Math.hypot(level.eastKt, level.northKt))
   const from = (Math.atan2(-level.eastKt, -level.northKt) * 180) / Math.PI
   return {
-    dirDegTrue: speedKt === 0 ? 0 : (Math.round(from) + 360) % 360,
+    dirDegTrue: speedKt === 0 ? 0 : (Math.round(from) + 360) % 360 || 360,
     speedKt,
     tempC: Math.round(level.tempC),
   }

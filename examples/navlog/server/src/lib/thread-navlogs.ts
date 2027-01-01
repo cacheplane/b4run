@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto"
 import type { VerdictFloor } from "./forecast/types.js"
-import { type FlightPlan, formatFplMessage, parseUtcInstant } from "./fpl.js"
+import { formatFplMessage, parseUtcInstant } from "./fpl.js"
 import type { Navlog } from "./navlog.js"
 
 /**
@@ -87,13 +87,13 @@ export function navlogInThread(threadId: string | undefined, navlogId: string): 
 }
 
 /**
- * The flight plan an id names, for a tool's display label, which is not told
+ * The navlog an id names, for a tool's display label, which is not told
  * which conversation it is for. Never file from this: use navlogInThread.
  */
-export function flightPlanNamed(navlogId: string): FlightPlan | undefined {
+export function navlogNamed(navlogId: string): Navlog | undefined {
   for (const { navlogs } of threads.values()) {
     const computed = navlogs.get(navlogId)
-    if (computed !== undefined) return computed.navlog.flightPlan
+    if (computed !== undefined) return computed.navlog
   }
   return undefined
 }

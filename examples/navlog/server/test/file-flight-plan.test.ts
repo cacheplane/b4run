@@ -145,6 +145,9 @@ describe("fileFlightPlan", () => {
     await expect(fileFlightPlan({ navlogId }, inThread("passed"))).rejects.toThrow(
       "this navlog's departure, 2026-10-05T14:00:00.000Z, has passed",
     )
+    expect(display.running({ navlogId })).toBe(
+      "File nothing: the departure, 2026-10-05T14:00:00.000Z, has passed",
+    )
     expect(writeFile).not.toHaveBeenCalled()
   })
 

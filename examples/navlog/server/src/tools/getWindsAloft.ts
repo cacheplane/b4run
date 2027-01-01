@@ -1,5 +1,5 @@
 import type { B4ToolContext, ToolDisplay } from "@b4run/sdk"
-import { cruiseWind, fetchWinds, windsWindow } from "../lib/forecast/winds.js"
+import { cruiseWind, fetchWinds, otherLevel, windsWindow } from "../lib/forecast/winds.js"
 import { findWaypoint, type WaypointRef } from "../lib/waypoints.js"
 import type { WindAtLevel } from "../lib/winds-aloft.js"
 
@@ -51,7 +51,9 @@ export default async (input: WindsAloftInput, ctx: B4ToolContext): Promise<Winds
   const now = Date.now()
   const waypoint = await findWaypoint(input.waypoint, ctx.signal)
   const { grid, forecastHours, use } = await fetchWinds([waypoint], at, now, ctx.signal)
-  const { station, levelFt, wind, fallback } = cruiseWind(grid, waypoint, input.altitudeFt)
+  const choice = cruiseWind(grid, waypoint, input.altitudeFt)
+  const { station, levelFt, wind } = choice
+  const levelNote = otherLevel(choice)
   const { fromMs, toMs } = windsWindow(now)
   const covered = fromMs <= at && at <= toMs
   const notes = [
@@ -64,9 +66,7 @@ export default async (input: WindsAloftInput, ctx: B4ToolContext): Promise<Winds
         : [
             `${validAtUtc} is before the newest forecast starts, at ${new Date(fromMs).toISOString()}.`,
           ]),
-    ...(fallback === null
-      ? []
-      : [`Winds ${fallback} ${levelFt.toLocaleString("en-US")} ft are not forecast there.`]),
+    ...(levelNote === null ? [] : [`${levelNote} there.`]),
   ]
   return {
     waypoint: waypoint.id,
