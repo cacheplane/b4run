@@ -342,7 +342,7 @@ has allowed the request, so it can use a resource `setup` opened.
 
 An `agent` route can export a compiled LangGraph graph or a plain
 `{ invoke }` object instead of `agent()`. When its result has a `messages` array,
-the hook runs on the last message, if it's the assistant's:
+the hook runs on the last message:
 
 | The route exports | What follows the hook's decision |
 |---|---|
@@ -350,12 +350,23 @@ the hook runs on the last message, if it's the assistant's:
 | A plain function | `RUN_FINISHED.result` and the replacement the client is streamed. B4.run doesn't add a function's messages to the thread. |
 | A compiled graph with its own checkpointer | Only the live stream. See [where the hook doesn't run](#where-the-hook-doesnt-run). |
 
+If the last message isn't the assistant's, or it calls tools, there's no answer
+in it. The hook still runs, with an empty `finalMessage`, and can refuse the run or
+return text, which is added as a new assistant message. When a graph's messages end
+on someone else's but it streamed text, the hook gets that text instead.
+
 With a graph on the default storage:
 
-- **The thread catches up at the end.** From the first assistant text on, B4.run
-  keeps the graph's checkpoints in memory and saves them once the hook has
-  answered. Until then, `GET /threads/:thread_id` shows the thread as it was before
-  that text, and a process that dies loses those steps.
+- **The thread catches up at the end.** This is a deliberate trade-off: an
+  unchecked answer is never readable, so its steps aren't either. From the first
+  assistant text that calls no tools, B4.run keeps the graph's checkpoints in
+  memory and saves them once the hook has answered. Until then thread reads and
+  `POST /threads/:thread_id/stream` show nothing new. A process that dies loses
+  those steps, including the record of tools that already ran, so make a tool with
+  side effects safe to repeat. This applies to every such route once the app has an
+  `after` hook. Checking `routeId` in the hook changes its decision, not this.
+- **Held steps use memory.** Each one is a full copy of the graph's state, kept
+  until the run ends. A long run with a large state can need a lot.
 - **A changed message keeps its `id`**, if your graph gave it one. Your reducer
   isn't called again, so it can't add a second copy.
 - **Nothing streams.** The client reads the answer from `RUN_FINISHED.result` or
@@ -386,7 +397,9 @@ host that opens its stores per request it runs, and the hook sees only the text
 that streamed, which is often empty. Its answer changes the stream, and a rejection
 ends the run. `RUN_FINISHED.result` and your checkpointer keep the graph's own
 answer, because B4.run doesn't write into storage you own. Check the answer in a
-node of your graph instead.
+node of your graph instead. The same goes for such a graph inside `withRetry`,
+`withFallbacks` or `pipe`. If a plain function calls one, B4.run can't see it: the
+hook changes the function's result, and your checkpointer keeps the original.
 
 **A graph or function that returns no `messages`.** B4.run can't tell which value is
 the answer. On the default storage, a compiled graph's run doesn't call the hook. A
