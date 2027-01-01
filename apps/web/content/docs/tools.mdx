@@ -139,7 +139,7 @@ export default agent({
 })
 ```
 
-The function receives the parsed `args` and a read-only `ctx` (`{ toolName, routeId, threadId?, signal, params? }`), and it can be async. If it throws or returns anything else, the call **fails closed** and is denied. `b4 check` validates the tool names but not the function bodies.
+The function receives the parsed `args` and a read-only `ctx` (`{ toolName, routeId, threadId?, signal, params? }`), and it can be async. `params` is not set for requests to a server, so don't base a rule on it there (see [State](/docs/state#dynamic-segments-are-route-params)). If it throws or returns anything else, the call **fails closed** and is denied. `b4 check` validates the tool names but not the function bodies.
 
 Don't list a tool in both `approve` and `constrain`. `constrain` wins (it can escalate with `{ approve }`), and `b4 check` warns.
 

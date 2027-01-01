@@ -48,7 +48,7 @@ Plain workflows must parse their input themselves, as above. The input arrives a
 
 ## Dynamic segments are route params
 
-If a route's path has a dynamic segment like `[tenant]`, B4.run records it in the generated route metadata. The value itself comes from the input, so pass it in the JSON you send to `b4 run`, `runs/wait`, or `runs/stream`:
+If a route's path has a dynamic segment like `[tenant]`, B4.run records it in the generated route metadata. The value never comes from the URL. You pass it in the JSON input:
 
 ```
 src/app/(public)/hello/[tenant]/  →  route id /hello/[tenant]
@@ -59,6 +59,15 @@ For example:
 ```bash
 echo '{"tenant":"acme"}' | b4 run '/hello/[tenant]'
 ```
+
+Where the value ends up depends on how you call the route:
+
+- **Workflow, graph and chain routes** get the input as you sent it, from `b4 run`, `runs/wait` and `runs/stream`. Read `tenant` from it.
+- **Agent routes over `runs/wait` and `runs/stream`** put it in the route state, if `state.ts` declares a field with that name. Tools and [constraints](/docs/tools#constraining-arguments) don't get it: their `ctx.params` is not set.
+- **Agent routes over AG-UI** don't get it at all. B4.run reads the new message from the request, and a `tenant` in the body or in `state` isn't passed to the route.
+- **Agent routes in process** (`b4 run` without `--url`, and `b4 test` scenarios without a server) pass it to tools and constraints as `ctx.params.tenant`, and leave it out of the state.
+
+So don't rely on `ctx.params` in a tool or a constraint on a server. To give a tool the tenant there, return it from [middleware](/docs/middleware#context-flow-to-tools) with `allow({ tenant })` and read `ctx.middleware.tenant`. Take it from the verified caller, not from the input.
 
 A concrete path like `/hello/acme` won't fill in `tenant`. The resolver matches the route id with its brackets (`/hello/[tenant]`) or the route entry file path.
 
@@ -96,8 +105,8 @@ The file name must match the field name (`context.ts` reduces `state.context`). 
 Here's how state gets in and out at each entry point:
 
 - `b4 run` reads JSON from stdin and writes JSON to stdout.
-- `runs/wait` and `runs/stream` (under `b4 dev`, the Node runtime, and Hono builds) take B4.run's `{ route, input }` HTTP body, where `route` is `<routeId>#<kind>`. The Node runtime is `b4 start` or `.b4/build/server.mjs`.
-- LangSmith deployments use LangSmith's own request body, keyed by `assistant_id`. You'll need to adapt B4.run's `{ route, input }` body for it.
+- `runs/wait` and `runs/stream` (under `b4 dev`, the Node runtime, and Hono builds) take an HTTP body of `{ agent_id, input }`, where `agent_id` is `<routeId>#<kind>`. Add `thread_id` to continue a thread. The Node runtime is `b4 start` or `.b4/build/server.mjs`.
+- LangSmith deployments use LangSmith's own request body, keyed by `assistant_id`. You'll need to adapt B4.run's `{ agent_id, input }` body for it.
 
 Tool results and other values inside a run stay inside the entry. Only the route's result goes back to the caller.
 

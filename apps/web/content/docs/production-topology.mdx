@@ -12,8 +12,8 @@ Bind the service to a private interface or put it behind an authenticated edge. 
 
 - **Execution ownership and recovery** use the coordinated runtime installation for Agent Protocol and native AG-UI. Local sockets and abort controllers remain process-local. Standalone native hosts have their own process-local admission registry.
 
-- **Checkpoints, thread metadata and runtime permission grants** use local SQLite and file stores by default, or configurable shared durable stores. Shared records survive replacement compute, but they don't coordinate active execution.
-- **Typed long-term memory** uses its own local SQLite store or a shared memory backend, outside the three runtime Postgres stores. Your app decides its namespace and retention.
+- **Threads, Runs, checkpoints and runtime permission grants** use local SQLite and file stores by default, or configurable shared durable stores. On the Node server, threads, Runs and checkpoints move together through [`runtimeStorage`](/docs/configuration#runtimestorage).
+- **Typed long-term memory** uses its own local SQLite store or a shared memory backend, outside the runtime Postgres stores. Your app decides its namespace and retention.
 - **`workspace/` files** use the local filesystem backend by default. Ephemeral or replica-local disks drift apart unless your app supplies durable shared storage.
 - **Sandbox workspaces** are provider-managed per-thread volumes. Release and destroy behavior depends on the provider, and route requests must reach the intended volume.
 - **Middleware context and per-request stores** last for one request or run. Never use them as cross-request or cross-replica state.
@@ -22,7 +22,7 @@ See [Persistence and Tenancy](/docs/persistence) for each store's lifecycle.
 
 ## Move to ephemeral compute
 
-Before you swap local disk for ephemeral instances, move checkpoints, thread metadata and permission decisions to Postgres with the three `@b4run/postgres-storage` adapters. Choose a separate backend for long-term memory. Then decide whether workspace files and sandbox volumes must survive process or pod replacement.
+Before you swap local disk for ephemeral instances, move threads, checkpoints and permission decisions to Postgres with `@b4run/postgres-storage`. On the Node server that means `postgresRuntimeStorage` and the permission store. See [Postgres backend](/docs/configuration#postgres-backend). Choose a separate backend for long-term memory. Then decide whether workspace files and sandbox volumes must survive process or pod replacement.
 
 Where the host allows it, use one pool that your app creates and closes. Handle idle pool errors, and close the runtime handler before you end the pool. An edge runtime may need request-scoped pools instead. There, follow the generated Hono store lifetime and never reuse request-bound sockets across invocations.
 

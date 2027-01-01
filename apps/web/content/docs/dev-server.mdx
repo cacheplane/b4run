@@ -50,8 +50,8 @@ same port. The parent never holds the listener.
 The replacement child reloads the app and `b4.config.ts`, including store and
 runtime configuration. Configuration edits take effect on that restart.
 
-The default SQLite thread store and checkpointer keep your threads and
-checkpoints across restarts. Other durable stores preserve data too, once the
+The default SQLite runtime storage keeps your threads and checkpoints across
+restarts. Other durable stores preserve data too, once the
 new child reconnects. An in-memory store starts empty after each restart.
 Running work gets a short grace period before the old child is killed.
 

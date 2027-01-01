@@ -802,8 +802,8 @@ A provider-owned call stays in its native assistant message. B4.run projects it
 as standard tool lifecycle events with `kind: "provider"` in `b4.step`, so it
 does not enter your app's tool executor. The native payload remains available
 for the next model turn. The checkpoint stores its display projection separately
-in `AIMessage.additional_kwargs.b4_steps`; `/turns` restores the same provider
-steps rather than inventing ordinary function calls or persisted ToolMessages.
+in `AIMessage.additional_kwargs.b4_steps`, not as ordinary function calls or
+persisted ToolMessages.
 
 OpenAI web search, code execution and image generation are normalized from their
 native output items. Anthropic web search uses its server invocation and result

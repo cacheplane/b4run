@@ -10,19 +10,23 @@ Each kind of state has its own store, key and lifecycle.
 
 LangGraph checkpoints and pending writes.
 
-- **Default:** `.b4/checkpoints.sqlite`
-- **Shared option:** `postgresCheckpointer` through [`checkpointer`](/docs/configuration#checkpointer)
+- **Default:** `.b4/agent-protocol/v1/runtime.sqlite`, in the same file as the thread and its Runs. `b4 dev`, `b4 start` and the built `server.mjs` all use it, for Agent Protocol and AG-UI requests.
+- **Shared option:** `postgresRuntimeStorage` through [`runtimeStorage`](/docs/configuration#runtimestorage)
 - **Keyed by:** `thread_id`, checkpoint namespace and checkpoint id, with no tenant key.
-- **On thread deletion:** the runtime awaits `deleteThread` after deleting the metadata, when the saver supports it.
-- **Responsibility:** your app picks the saver, and the runtime writes route state.
+- **On thread deletion:** they are removed with the thread, in one transaction.
+- **Responsibility:** your app picks the storage, and the runtime writes route state.
 
 ### Thread metadata
 
-- **Default:** `.b4/threads.sqlite`
-- **Shared option:** `createPostgresThreadsStore` through [`threadsStore`](/docs/configuration#threadsstore)
+- **Default:** `.b4/agent-protocol/v1/runtime.sqlite`
+- **Shared option:** the same [`runtimeStorage`](/docs/configuration#runtimestorage) factory. It moves threads, Runs and checkpoints together.
 - **Keyed by:** `thread_id`. Metadata can record application fields, but the id itself proves no owner.
-- **On thread deletion:** the thread row is removed first.
+- **On thread deletion:** it is removed in the same transaction.
 - **Responsibility:** your app authorizes threads. The runtime maintains status and route metadata.
+
+<Callout type="info" title="checkpoints.sqlite and threads.sqlite">
+  The Node server also creates `.b4/checkpoints.sqlite` and `.b4/threads.sqlite`, and `/readyz` checks them. It doesn't save threads there, so don't back up only those two. `b4 run` without `--url` does write its checkpoints to `.b4/checkpoints.sqlite`. Setting [`checkpointer`](/docs/configuration#checkpointer) or [`threadsStore`](/docs/configuration#threadsstore) replaces these files and leaves the server's threads where they are. The generated Hono and Vercel targets differ: they use the Postgres checkpointer and thread store directly.
+</Callout>
 
 ### Permission decisions
 
@@ -70,13 +74,12 @@ expiry and survive thread deletion. Managed memory stays in its own backend.
 
 ## Choose local or shared stores
 
-Local SQLite and file stores suit development, or one long-lived Node process with durable local disk. When compute becomes ephemeral, or several processes need the same records, move the three durable runtime stores. Each one moves on its own:
+Local SQLite and file stores suit development, or one long-lived Node process with durable local disk. When compute becomes ephemeral, or several processes need the same records, move the durable runtime stores. On the Node server there are two, and each one moves on its own:
 
-- [`checkpointer`](/docs/configuration#checkpointer) for checkpoints
-- [`threadsStore`](/docs/configuration#threadsstore) for thread metadata
+- [`runtimeStorage`](/docs/configuration#runtimestorage) for threads, Runs and checkpoints
 - [`permissions.store`](/docs/configuration#permissionsstore) for runtime permission grants
 
-`@b4run/postgres-storage` implements all three over Postgres. Long-term memory is a separate [`memory.store`](/docs/configuration#memory) with its own schema, retrieval and retention needs. `@b4run/memory-pgvector` is one shared option.
+`@b4run/postgres-storage` implements both over Postgres. It also has the separate checkpointer and thread store that the generated Hono and Vercel targets use. Long-term memory is a separate [`memory.store`](/docs/configuration#memory) with its own schema, retrieval and retention needs. `@b4run/memory-pgvector` is one shared option.
 
 ### Generated schema and table prefix
 
@@ -109,6 +112,37 @@ Route parameters, request bodies, thread ids and memory scope strings are addres
 
 `memory.resolveScope` receives `{ routePath, appRoot, principal }`, where `principal` is the caller [`src/auth.ts`](/docs/access-control#authentication) verified for this request. Derive the user or tenant dimension from it. A declared dimension left without a value makes memory unavailable for the request instead of using a shared namespace. Test the isolation yourself.
 
+## When the server dies during a run
+
+If the server process is killed while a run is executing, B4.run doesn't run it again. On the next start it ends the run with status `error`, reason `execution_lost` and `effectsUncertain: true`. You can read all three in `metadata.b4.run` on `GET /threads/:thread_id`. The interrupted tool call stays in the thread with no result.
+
+B4.run can't tell whether the tool finished its work before the process died. It may have sent the email or charged the card. So it never calls the tool again on its own, and it won't build a new turn on that half-finished step. Every new message on the thread returns HTTP `422` with the code `not_supported`. A rollback of that run is refused too. Other threads keep working.
+
+A stop signal can end the same way. If a tool is still running when the shutdown cuts it off, the reason is `server_shutdown`, and the thread refuses new messages as well.
+
+Two kinds of run come through a restart. A run that was accepted but hadn't started runs after the restart. A run paused for [approval](/docs/permissions) wasn't executing, so its prompt is still there and you can answer it.
+
+To carry on:
+
+1. Read the thread. The `activity` entry for the interrupted tool has its name and input.
+2. Check in the other system whether the effect happened. B4.run can't check that for you.
+3. Continue in a new thread. To keep the earlier conversation, call `GET /threads/:thread_id/history` and take the newest checkpoint whose `metadata.b4.lineage.originRunId` is the last run that completed. Send it to `POST /threads/:thread_id/commands` with your next message:
+
+```json
+{
+  "id": 1,
+  "method": "state.fork",
+  "params": {
+    "checkpointId": "<checkpoint id>",
+    "input": { "messages": [{ "role": "user", "content": "..." }] }
+  }
+}
+```
+
+The fork creates a new thread, starts a run on it and returns the new `threadId`. It leaves out the interrupted turn. If the process died in the thread's first turn, there is no completed run to fork from, so start an empty thread. Check that the Agent's `run.b4.controls` capability reports `fork: true` before you offer this.
+
+Give tools with outside effects an idempotency key, so that repeating a request by hand is safe.
+
 ## What deleting a thread removes
 
 Thread deletion commits logical revocation, the resource cascade and a durable provider teardown obligation in one transaction. The generation fence blocks stale checkpoint writes. Independent copies, global permission decisions, long-term memory and shared workspace files survive.
@@ -135,10 +169,10 @@ Set retention per data class. Checkpoint history, thread records, permission gra
 2. Establish tenant ownership and namespace rules before copying data.
 3. Provision the destination stores and exercise their native schema initialization and backup path.
 4. Quiesce or otherwise account for writes while you copy local data with backend-native tooling or an application-specific migration. B4.run has no local-to-Postgres migration command.
-5. Configure [`checkpointer`](/docs/configuration#checkpointer), [`threadsStore`](/docs/configuration#threadsstore), [`permissions.store`](/docs/configuration#permissionsstore), and [`memory.store`](/docs/configuration#memory) explicitly, then verify representative reads and writes.
+5. Configure [`runtimeStorage`](/docs/configuration#runtimestorage), [`permissions.store`](/docs/configuration#permissionsstore), and [`memory.store`](/docs/configuration#memory) explicitly, then verify representative reads and writes.
 6. Decide how workspace files and sandbox volumes survive replacement compute.
 7. Rehearse rollback and restoration before removing the local copies.
-8. Add routing and coordination separately. Shared durable stores don't distribute the active-run gate or the cancellation registry.
+8. Check how replicas coordinate Runs. `postgresRuntimeStorage` gives each Run one owner across processes. The separate checkpointer and thread store don't. See [Production Topology](/docs/production-topology#add-replicas-safely).
 
 ## Related
 

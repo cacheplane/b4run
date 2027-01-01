@@ -24,6 +24,8 @@ export default async (input: { readonly query: string }) => {
 ```
 </CodeGroup>
 
+The model gets `systemPrompt` exactly as you write it. B4.run doesn't fill in placeholders, so `{tenant}` in the prompt reaches the model as the text `{tenant}`.
+
 `index.ts` is the agent, and every TypeScript file in `tools/` becomes one of its tools. B4.run infers the parameter types from each function signature when you run `b4 build`.
 
 ## Model providers

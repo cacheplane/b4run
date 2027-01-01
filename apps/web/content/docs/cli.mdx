@@ -250,7 +250,7 @@ Flags:
 - `--cwd <path>`: operate on a different app root.
 - `--url <url>`: run against a live dev server rather than the in-process runtime.
 
-The route argument can be the route id (`/navlog`) or its entry file (`src/app/navlog/index.ts`). Dynamic segment values come from the JSON input. With `--url`, `b4 run` sends `POST /runs/wait` with `agent_id` (for example `/navlog#agent`), `input` and a fresh submission UUID in `metadata.b4.submissionId`. The server creates a temporary Thread for the invocation.
+The route argument can be the route id (`/navlog`) or its entry file (`src/app/navlog/index.ts`). Dynamic segment values come from the JSON input. An agent's tools see them as `ctx.params` only without `--url` (see [State](/docs/state#dynamic-segments-are-route-params)). With `--url`, `b4 run` sends `POST /runs/wait` with `agent_id` (for example `/navlog#agent`), `input` and a fresh submission UUID in `metadata.b4.submissionId`. The server creates a temporary Thread for the invocation.
 
 Without `--url`, `b4 run` regenerates the `.b4/` typegen output first, so a tool you just added or changed is bound with its current input schema. You don't need to run `b4 typegen` yourself. If regeneration fails, for example because a tool's input type can't be resolved, `b4 run` prints a warning on stderr and runs the route with the schemas already on disk.
 

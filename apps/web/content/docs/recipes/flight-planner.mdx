@@ -248,7 +248,7 @@ cd server
 echo '{"messages":[{"role":"user","content":"Plan a VFR flight from KSTP to KRST at 4500 feet, departing 1400Z, in N738ZU (172N, 2400 RPM, 50 gal usable), and save the navlog."}]}' | npx b4 run /navlog --url http://127.0.0.1:3002
 ```
 
-The navlog lands in `server/workspace/reports/`. Thread state is saved to `server/.b4/checkpoints.sqlite`, so threads survive dev-server restarts.
+The navlog lands in `server/workspace/reports/`. Thread state is saved to `server/.b4/agent-protocol/v1/runtime.sqlite`, so threads survive dev-server restarts.
 
 ## See it in a UI
 

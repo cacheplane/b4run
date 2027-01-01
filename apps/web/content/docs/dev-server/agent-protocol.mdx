@@ -232,6 +232,10 @@ whether to submit another operation. Temporary Runs and their results have a
 separate seven-day window starting at Thread cleanup. An authorized request
 for an expired result returns HTTP 410.
 
+If the server died while a Run was executing, the Run ends with the reason
+`execution_lost` and the Thread takes no new messages. See [When the server dies
+during a run](/docs/persistence#when-the-server-dies-during-a-run).
+
 ## Approve a tool
 
 Read the current prompt set, display each proposed action, and collect an

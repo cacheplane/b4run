@@ -25,7 +25,7 @@ Export an `agent` when the model should decide what to do. It picks tools as it 
 
 *Tools* are default-exported async functions in the shared `src/tools/` or a route's own `tools/` directory. B4.run reads each tool's parameter type at build time and turns it into a JSON schema. Every route can use the shared tools, and a route-local tool with the same name replaces the shared one for that route. In an agent, the model decides when to call each tool.
 
-*State* is an optional typed shape in a `state.ts` file next to the route. Dynamic segments (`[tenant]`, `[...rest]`) stay in the route id and the generated route metadata. Callers pass their values in the JSON input.
+*State* is an optional typed shape in a `state.ts` file next to the route. Dynamic segments (`[tenant]`, `[...rest]`) stay in the route id and the generated route metadata. Callers pass their values in the JSON input. See [State](/docs/state#dynamic-segments-are-route-params) for where a value ends up.
 
 Agent features turn on when B4.run finds their files:
 
@@ -57,7 +57,7 @@ A typical request through B4.run looks like this:
 POST /runs/wait  { "thread_id": "<id>", "agent_id": "/navlog#agent", "input": { "messages": [...] } }
         │
         ▼
-   thread lookup   →   .b4/threads.sqlite (created on POST /threads)
+   thread lookup   →   .b4/agent-protocol/v1/runtime.sqlite (created on POST /threads)
         │
         ▼
    route id match  →   src/app/navlog/index.ts
@@ -83,7 +83,7 @@ POST /runs/wait  { "thread_id": "<id>", "agent_id": "/navlog#agent", "input": { 
 
 Let's walk through each step:
 
-1. **Thread lookup.** The Agent Protocol endpoint finds the thread in `.b4/threads.sqlite`. You create a thread with `POST /threads` and pass its id in later run requests.
+1. **Thread lookup.** The Agent Protocol endpoint finds the thread in `.b4/agent-protocol/v1/runtime.sqlite`. You create a thread with `POST /threads` and pass its id in later run requests.
 2. **Route id match.** B4.run matches the route id against the file tree. Route groups (`(public)/`) drop out of the path, and the `#agent` suffix picks the agent entry.
 3. **Input state.** B4.run passes the JSON input to the route. Agent routes fill in defaults from `state.ts`. Workflow, graph, and chain routes get the input as sent (a workflow can parse it with its own `state.ts`).
 4. **Middleware.** The app's middleware runs, if there is one. It can stop the request or let it through with context for the tools.
@@ -91,7 +91,7 @@ Let's walk through each step:
 6. **Tool calls.** B4.run checks each tool call against the schemas it generated at build time. Here, `readDoc` reads a POH table under `poh/` and `computeNavlog` computes the legs, time and fuel in code. The model decides when to call each.
 7. **Typed output.** The route returns a typed value. B4.run returns it in one response (`runs/wait`) or streams it (`runs/stream`).
 
-Runs happen on a thread. Between turns, B4.run saves the LangGraph state to SQLite in `.b4/checkpoints.sqlite`.
+Runs happen on a thread. Between turns, B4.run saves the LangGraph state to the same SQLite file.
 
 <Callout>
   **Durable by default.** Every B4.run app ships a working checkpointer and thread store with no
@@ -118,7 +118,7 @@ B4.run builds on LangGraph and packages LangGraph apps for several hosts.
 | Hono target | B4.run's fetch-based HTTP runtime for edge hosts. Node-only filesystem features aren't available. |
 | LangSmith target | Generated graph entries and `langgraph.json` for LangSmith to deploy. LangSmith provides hosting and observability. |
 
-The default `@b4run/sqlite-storage` package backs both the checkpointer (`.b4/checkpoints.sqlite`) and the thread store (`.b4/threads.sqlite`). You can swap in your own.
+The default `@b4run/sqlite-storage` package keeps threads, Runs and checkpoints together in `.b4/agent-protocol/v1/runtime.sqlite`. You can swap in your own with [`runtimeStorage`](/docs/configuration#runtimestorage).
 
 LangSmith is a deployment and observability platform, separate from LangGraph. B4.run generates the files LangSmith deploys (`langgraph.json` and one entry file per route). You bring your own LangSmith project and tracing setup.
 

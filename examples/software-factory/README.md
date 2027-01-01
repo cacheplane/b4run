@@ -78,8 +78,8 @@ bounded number of times.
 ## What it proves
 
 Read "What is joined, and what is not" below before treating any of this as end-to-end: the
-controller really does read a thread's workspace and turn those bytes into a verdict, a
-bundle and an export, but the bytes in that lane are not yet the *builder's* own.
+controller really does read the workspace the builder's own tools wrote and turn those bytes into
+a verdict, a bundle and an export, but the model in that lane is scripted.
 
 - **The controller owns the verdict.** It captures the baseline itself, reads the builder's
   workspace itself, diffs and digests the candidate itself, runs the checks in *its own*
@@ -156,8 +156,18 @@ behaviour instead of failing route discovery with `B4_E1007`.
 
 ## What it does not do
 
-No repair loop, no token budgets, no live model producing a repair, no UI, and one export
-target (the local filesystem). Verification proves a focused repair policy, not arbitrary
+No token budgets: a work order is bounded by active time and attempts, and `pnpm factory ledger`
+reports tokens and an estimated cost afterwards. No repair loop that learns: a candidate retry is
+a fresh builder thread from the same approved task, with nothing from the failed attempt in its
+prompt. No UI. No merge: an approved bundle is exported to the local filesystem (the default) or
+published as a draft pull request (`--deliver draft-pr`), and a person takes it from there.
+
+Live models have produced real repairs: three issues in this repository (#1047, #1053 and #1063)
+were fixed by the builder, delivered as draft pull requests and adopted into merged changes. That
+is three small fixes of one or two source files each, not a success rate. The automated suites script the model, so
+they prove the controller and not the quality of a model's repair.
+
+Verification proves a focused repair policy, not arbitrary
 program correctness, and the receipt says so.
 
 **No authorization.** The controller is an HTTP app whose routes mutate the registry, and
@@ -553,9 +563,7 @@ GitHub silently. Until the first recorded run that replay is skipped.
 ### Still manual, and known follow-ups
 
 Not done by any code here: creating the app, installing it, the rulesets and the scratch
-repository (Brian, the plan's Task 4); the scratch lane's first recorded run; and the live run
-on `cacheplane/b4run` (the plan's PR 5). Known follow-ups, each in the plan: the first recorded
-contract will need the fake to answer GitHub's extra top-level keys; the ruleset read takes the
+repository (the plan's Task 4). Known follow-ups, each in the plan: the ruleset read takes the
 first page only (preflight checks the rule types it finds there); a 300-file comparison is
 assumed to fit the 10 MiB body cap; whether the repository read shows the app its merge commit
 message settings is for the scratch lane to confirm (preflight refuses `PR_BODY` and a missing
