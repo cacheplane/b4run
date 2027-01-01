@@ -1,255 +1,168 @@
-import { readFileSync } from "node:fs"
-import { awc } from "../awc.js"
-import { distanceNm } from "../geo.js"
+import { distanceNm, type LatLon } from "../geo.js"
+import { GfsNotPublished, gfs } from "../gfs.js"
 import {
-  type ForUseWindow,
-  forUseWindow,
+  type GridPoint,
   interpolateWind,
-  parseWindsAloft,
-  type StationWinds,
+  PRESSURE_LEVELS_MB,
+  parseWindsGrid,
   type WindAtLevel,
-  type WindsAloftProduct,
+  type WindLevel,
+  type WindsGrid,
+  windAt,
 } from "../winds-aloft.js"
 import type { TimeWindow } from "./types.js"
 
-export const FORECAST_HOURS = [6, 12, 24] as const
-export type ForecastHours = (typeof FORECAST_HOURS)[number]
+const HOUR_MS = 3_600_000
+/** GFS runs at 0000Z, 0600Z, 1200Z and 1800Z, */
+const RUN_EVERY_MS = 6 * HOUR_MS
+/** and a run's hours are on the server about this long after it starts. */
+const PUBLISHED_AFTER_MS = 5 * HOUR_MS
+/**
+ * Every third hour, so that an ordinary flight needs one or two requests. Each
+ * one is used for the hour and a half either side of it.
+ */
+const STEP_MS = 3 * HOUR_MS
+/**
+ * How much of a run is used. The model goes on for days, but a flight beyond
+ * this is called preliminary, as its TAFs are. The newest run is at most 11
+ * hours old, so this always reaches a flight in the next 24 hours.
+ */
+const REACH_MS = 36 * HOUR_MS
+/** How many runs to try, newest first, while the newest is still being published. */
+const RUNS_TO_TRY = 3
 
-export interface ProductChoice {
-  readonly forecastHours: ForecastHours
-  readonly window: ForUseWindow
-  /** False when no product's FOR USE window contains the time. */
-  readonly covered: boolean
+const newestRun = (now: number): number =>
+  Math.floor((now - PUBLISHED_AFTER_MS) / RUN_EVERY_MS) * RUN_EVERY_MS
+
+/** The times the winds forecast is used for. */
+export function windsWindow(now: number): TimeWindow {
+  const fromMs = newestRun(now)
+  return { fromMs, toMs: fromMs + REACH_MS }
+}
+
+/** The instant of the forecast used at `at`: the nearest step, and no further than the window. */
+function stepFor(at: number, now: number): number {
+  const { fromMs, toMs } = windsWindow(now)
+  return Math.min(toMs, Math.max(fromMs, Math.round(at / STEP_MS) * STEP_MS))
+}
+
+/** One step of the forecast, over the box it was asked for. */
+export interface WindsForecast {
+  readonly grid: WindsGrid
+  /** Hours from the start of the model run to the step. */
+  readonly forecastHours: number
+  readonly use: TimeWindow
+}
+
+const pad = (n: number, width: number): string => String(n).padStart(width, "0")
+
+/** The GRIB filter's path for a run, a forecast hour and the whole-degree box around the points. */
+export function windsPath(runMs: number, hour: number, points: readonly LatLon[]): string {
+  const run = new Date(runMs)
+  const day = `${run.getUTCFullYear()}${pad(run.getUTCMonth() + 1, 2)}${pad(run.getUTCDate(), 2)}`
+  const cycle = pad(run.getUTCHours(), 2)
+  const lats = points.map(({ lat }) => lat)
+  const lons = points.map(({ lon }) => (lon + 360) % 360)
+  const query = new URLSearchParams({
+    dir: `/gfs.${day}/${cycle}/atmos`,
+    file: `gfs.t${cycle}z.pgrb2.0p25.f${pad(hour, 3)}`,
+  })
+  for (const field of ["UGRD", "VGRD", "TMP", "HGT"]) query.set(`var_${field}`, "on")
+  for (const mb of PRESSURE_LEVELS_MB) query.set(`lev_${mb}_mb`, "on")
+  query.set("lev_surface", "on")
+  query.set("subregion", "")
+  query.set("toplat", String(Math.ceil(Math.max(...lats))))
+  query.set("bottomlat", String(Math.floor(Math.min(...lats))))
+  query.set("leftlon", String(Math.floor(Math.min(...lons))))
+  query.set("rightlon", String(Math.ceil(Math.max(...lons))))
+  return `/cgi-bin/filter_gfs_0p25_1hr.pl?${query.toString()}`
 }
 
 /**
- * The published product whose FOR USE window contains `at`, the shortest when
- * two windows share a boundary. When none does, the nearest one, uncovered: the
- * longest-reaching product for a time beyond every window, the earliest for a
- * time before them. Products whose header has no FOR USE window are skipped.
+ * The forecast for the time `at` over the box around `points`. Throws when none
+ * can be had: a navlog needs winds, and nothing here ever stands in for them.
  */
-export function chooseProduct(
-  products: ReadonlyMap<ForecastHours, WindsAloftProduct>,
+export async function fetchWinds(
+  points: readonly LatLon[],
   at: number,
   now: number,
-): ProductChoice | null {
-  const windows = FORECAST_HOURS.flatMap((forecastHours) => {
-    const product = products.get(forecastHours)
-    const window = product ? forUseWindow(product, now) : null
-    return window ? [{ forecastHours, window }] : []
-  })
-  const covering = windows.find(
-    ({ window }) => Date.parse(window.fromUtc) <= at && at < Date.parse(window.toUtc),
-  )
-  if (covering) return { ...covering, covered: true }
-  const latest = windows.reduce<(typeof windows)[number] | null>(
-    (best, entry) =>
-      best === null || Date.parse(entry.window.toUtc) > Date.parse(best.window.toUtc)
-        ? entry
-        : best,
-    null,
-  )
-  if (latest === null) return null
-  if (at >= Date.parse(latest.window.toUtc)) return { ...latest, covered: false }
-  const earliest = windows.reduce((best, entry) =>
-    Date.parse(entry.window.fromUtc) < Date.parse(best.window.fromUtc) ? entry : best,
-  )
-  return { ...earliest, covered: false }
-}
-
-/**
- * The 6-, 12- and 24-hour low-level products for a region ("all" for the
- * contiguous US). A product AWC answers with an empty body (204, nothing
- * published) is left out of the map rather than parsed, and so is one AWC
- * failed to serve: the products left still cover what they cover, and a time
- * only the missing one covered reads as uncovered. Throws only when no
- * product could be fetched at all.
- */
-export async function fetchWindsProducts(
-  region: string,
   signal?: AbortSignal,
-): Promise<Map<ForecastHours, WindsAloftProduct>> {
-  const results = await Promise.allSettled(
-    FORECAST_HOURS.map((hours) =>
-      awc.getText(
-        "windtemp",
-        { region, level: "low", fcst: String(hours).padStart(2, "0") },
-        signal,
-      ),
-    ),
-  )
-  // A cancelled run is not an AWC failure.
-  signal?.throwIfAborted()
-  const failures = results.flatMap((result, i) =>
-    result.status === "rejected"
-      ? [
-          `${FORECAST_HOURS[i]}-hour: ${result.reason instanceof Error ? result.reason.message : String(result.reason)}`,
-        ]
-      : [],
-  )
-  if (failures.length === FORECAST_HOURS.length) {
-    throw new Error(`no winds-aloft product could be fetched (${failures.join("; ")})`)
-  }
-  return new Map(
-    FORECAST_HOURS.flatMap((hours, i) => {
-      const result = results[i]
-      if (result?.status !== "fulfilled" || result.value.trim() === "") return []
-      return [[hours, parseWindsAloft(result.value)] as const]
-    }),
-  )
-}
-
-/** Every published product's FOR USE window. */
-export function windWindows(
-  products: ReadonlyMap<ForecastHours, WindsAloftProduct>,
-  now: number,
-): TimeWindow[] {
-  return FORECAST_HOURS.flatMap((hours) => {
-    const product = products.get(hours)
-    const window = product ? forUseWindow(product, now) : null
-    return window ? [{ fromMs: Date.parse(window.fromUtc), toMs: Date.parse(window.toUtc) }] : []
-  })
-}
-
-export interface WindsStation {
-  readonly id: string
-  readonly lat: number
-  readonly lon: number
-}
-
-interface WindsStationTable {
-  readonly snapshot: string
-  readonly unresolved: string[]
-  readonly stations: WindsStation[]
-}
-
-let table: WindsStationTable | undefined
-
-/** The committed station table (scripts/build-winds-stations.mjs), read once on first use. */
-export function windsStationTable(): WindsStationTable {
-  if (!table) {
-    const file = JSON.parse(
-      readFileSync(new URL("../../../data/winds-stations.json", import.meta.url), "utf8"),
-    ) as { snapshot: string; unresolved: string[]; stations: [string, number, number][] }
-    table = {
-      snapshot: file.snapshot,
-      unresolved: file.unresolved,
-      stations: file.stations.map(([id, lat, lon]) => ({ id, lat, lon })),
+): Promise<WindsForecast> {
+  const validMs = stepFor(at, now)
+  try {
+    for (let i = 0; i < RUNS_TO_TRY; i++) {
+      const runMs = newestRun(now) - i * RUN_EVERY_MS
+      const forecastHours = (validMs - runMs) / HOUR_MS
+      const body = await gfs
+        .get(windsPath(runMs, forecastHours, points), signal)
+        .catch((error: unknown) => {
+          if (error instanceof GfsNotPublished) return null
+          throw error
+        })
+      if (body === null) continue
+      const grid = parseWindsGrid(body)
+      if (grid.runMs !== runMs || grid.validMs !== validMs) {
+        throw new Error("the server answered with another run or hour")
+      }
+      const use = { fromMs: validMs - STEP_MS / 2, toMs: validMs + STEP_MS / 2 }
+      return { grid, forecastHours, use }
     }
+    throw new Error(`none of the last ${RUNS_TO_TRY} model runs is published for that time`)
+  } catch (error) {
+    // A cancelled run is not a winds failure.
+    signal?.throwIfAborted()
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new Error(
+      `no winds-aloft forecast is available (NOAA GFS: ${reason}). Without winds there is no heading, time or fuel, and calm air was not assumed; try again in a few minutes`,
+    )
   }
-  return table
 }
 
-/** The great-circle nearest station whose id is in `available` (the product's stations). */
-export function nearestWindsStation(
-  point: { readonly lat: number; readonly lon: number },
-  available: ReadonlySet<string>,
-  stations: readonly WindsStation[] = windsStationTable().stations,
-): WindsStation | null {
-  let best: WindsStation | null = null
-  let bestNm = Number.POSITIVE_INFINITY
-  for (const station of stations) {
-    if (!available.has(station.id)) continue
-    const nm = distanceNm(point, station)
-    if (nm < bestNm) {
-      best = station
-      bestNm = nm
-    }
-  }
-  return best
-}
-
-/** The wind one station gives for a cruise, and the level it is for. */
+/** The wind for a cruise over a point, and the level it is for. */
 export interface CruiseWind {
+  /** The grid point, e.g. "44.50N 92.75W". */
   readonly station: string
-  /** The cruise altitude, or the nearest forecast level when no station forecasts it. */
+  /** The cruise altitude, or the nearest forecast level when the cruise is outside them. */
   readonly levelFt: number
   readonly wind: WindAtLevel
-  /**
-   * Null when a station forecasts the cruise. Otherwise where the cruise sits:
-   * below every forecast level, above every one, or between two no station
-   * forecasts together.
-   */
-  readonly fallback: "below" | "above" | "between" | null
+  /** Where the cruise is, when it is outside the forecast's levels. */
+  readonly fallback: "below" | "above" | null
 }
 
-const levelsOf = (station: StationWinds): number[] =>
-  Object.keys(station)
-    .map(Number)
-    .sort((a, b) => a - b)
+const gridPointName = ({ lat, lon }: LatLon): string =>
+  `${Math.abs(lat).toFixed(2)}${lat < 0 ? "S" : "N"} ${Math.abs(lon).toFixed(2)}${lon < 0 ? "W" : "E"}`
 
 /**
- * The wind at `altitudeFt` near a point: from the nearest station in the
- * product whose levels bracket the altitude, falling back through the
- * next-nearest. When no station brackets it (a cruise below the lowest FB
- * level, 3,000 ft), the forecast level nearest the altitude, from the nearest
- * station that has it. Null only when the product has no placed station with
- * a level.
+ * The wind at `altitudeFt` over the grid point nearest to `point`: at most 11 nm
+ * away, since they are a quarter of a degree apart. A cruise below the lowest
+ * level above the model's ground takes that level's wind.
  */
-export function cruiseWind(
-  product: WindsAloftProduct,
-  point: { readonly lat: number; readonly lon: number },
-  altitudeFt: number,
-  stations: readonly WindsStation[] = windsStationTable().stations,
-): CruiseWind | null {
-  const entries = Object.entries(product.stations)
-  const bracketing = entries.flatMap(([id, winds]) => {
-    const levels = levelsOf(winds)
-    const lowest = levels[0]
-    const highest = levels.at(-1)
-    return lowest !== undefined &&
-      highest !== undefined &&
-      lowest <= altitudeFt &&
-      altitudeFt <= highest
-      ? [id]
-      : []
-  })
-  const station = nearestWindsStation(point, new Set(bracketing), stations)
-  if (station !== null) {
-    const winds = product.stations[station.id] as StationWinds
-    return {
-      station: station.id,
-      levelFt: altitudeFt,
-      wind: interpolateWind(winds, altitudeFt),
-      fallback: null,
-    }
+export function cruiseWind(grid: WindsGrid, point: LatLon, altitudeFt: number): CruiseWind {
+  const nearest = grid.points.reduce<{ point: GridPoint; nm: number } | null>((best, candidate) => {
+    const nm = distanceNm(point, candidate)
+    return best === null || nm < best.nm ? { point: candidate, nm } : best
+  }, null)?.point
+  const lowest = nearest?.levels[0]
+  const highest = nearest?.levels.at(-1)
+  if (nearest === undefined || lowest === undefined || highest === undefined) {
+    throw new Error("no winds-aloft forecast is available: the grid has no levels over the route")
   }
-  const placed = new Set(stations.map((s) => s.id))
-  const levels = [
-    ...new Set(entries.filter(([id]) => placed.has(id)).flatMap(([, winds]) => levelsOf(winds))),
-  ].sort((a, b) => a - b)
-  const levelFt = levels.reduce<number | null>(
-    (best, level) =>
-      best === null || Math.abs(level - altitudeFt) < Math.abs(best - altitudeFt) ? level : best,
-    null,
-  )
-  if (levelFt === null) return null
-  const having = entries.flatMap(([id, winds]) => (winds[levelFt] !== undefined ? [id] : []))
-  const nearest = nearestWindsStation(point, new Set(having), stations)
-  if (nearest === null) return null
-  const wind = (product.stations[nearest.id] as StationWinds)[levelFt] as WindAtLevel
-  const fallback =
-    altitudeFt < levelFt && levelFt === levels[0]
-      ? "below"
-      : altitudeFt > levelFt && levelFt === levels.at(-1)
-        ? "above"
-        : "between"
-  return { station: nearest.id, levelFt, wind, fallback }
+  const station = gridPointName(nearest)
+  const wind = interpolateWind(nearest.levels, altitudeFt)
+  if (wind !== null) return { station, levelFt: altitudeFt, wind, fallback: null }
+  const at = (level: WindLevel, fallback: "below" | "above"): CruiseWind => ({
+    station,
+    levelFt: Math.round(level.altitudeFt),
+    wind: windAt(level),
+    fallback,
+  })
+  return altitudeFt < lowest.altitudeFt ? at(lowest, "below") : at(highest, "above")
 }
 
 const feet = (n: number): string => `${n.toLocaleString("en-US")} ft`
 
 /** The forecast note for a leg flown on another level's wind; null when it used the cruise's. */
-export function cruiseWindNote(leg: number, altitudeFt: number, choice: CruiseWind): string | null {
-  const uses = `leg ${leg} uses the ${feet(choice.levelFt)} wind at ${choice.station}`
-  switch (choice.fallback) {
-    case null:
-      return null
-    case "below":
-      return `Winds below ${feet(choice.levelFt)} are not forecast; ${uses}`
-    case "above":
-      return `Winds above ${feet(choice.levelFt)} are not forecast; ${uses}`
-    case "between":
-      return `No winds-aloft station forecasts ${feet(altitudeFt)}; ${uses}`
-  }
+export function cruiseWindNote(leg: number, choice: CruiseWind): string | null {
+  if (choice.fallback === null) return null
+  return `Winds ${choice.fallback} ${feet(choice.levelFt)} are not forecast at ${choice.station}; leg ${leg} uses the ${feet(choice.levelFt)} wind there`
 }

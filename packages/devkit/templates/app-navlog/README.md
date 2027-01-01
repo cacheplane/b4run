@@ -5,7 +5,7 @@ shipped as an npm workspace with two packages:
 
 - **`server/`** — the B4.run app: the planning route, a POH-grounded
   `computeNavlog` that also computes the flight's weather facts from live
-  aviationweather.gov data (no key), a `performance` subagent, memory,
+  aviationweather.gov and NOAA forecast data (no key), a `performance` subagent, memory,
   planning, `fileFlightPlan` behind approval, keyless unit tests, and evals.
   [`server/README.md`](./server/README.md) is the full tour.
 - **`web/`** — the B4.run Workbench: an [AG-UI](https://github.com/ag-ui-protocol/ag-ui)

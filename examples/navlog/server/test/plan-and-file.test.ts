@@ -3,11 +3,12 @@ import { join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { type AgentRunResult, createAgentHarness, script } from "@b4run/testing"
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest"
+import { WINDS_PATH, windsGrib } from "../scripts/stub-winds.mjs"
 
 /**
  * The route run for real against a scripted model that gets its tool calls
  * wrong: what reaches the navlog and the recorded flight plan must be what code
- * computed. No provider key; aviationweather.gov is stubbed.
+ * computed. No provider key; the weather is stubbed.
  */
 
 const exampleRoot = fileURLToPath(new URL("..", import.meta.url))
@@ -62,18 +63,6 @@ function weather(url: URL): Response {
       })),
     )
   }
-  if (product === "windtemp") {
-    const forUse = `${ddhhmm(now - HOUR_MS).slice(2)}-${ddhhmm(now + 12 * HOUR_MS).slice(2)}Z`
-    return new Response(
-      [
-        `DATA BASED ON ${ddhhmm(now - 2 * HOUR_MS)}Z`,
-        `VALID ${ddhhmm(now + 6 * HOUR_MS)}Z   FOR USE ${forUse}. TEMPS NEG ABV 24000`,
-        "",
-        "FT  3000    6000    9000   12000",
-        "MSP 3220 3220+05 3220+00 3220-05",
-      ].join("\n"),
-    )
-  }
   return json([])
 }
 
@@ -114,9 +103,13 @@ describe("planning and filing against a model that copies wrongly", () => {
   let appRoot: string
 
   beforeAll(async () => {
+    vi.stubEnv("B4_GFS_BASE_URL", "https://gfs.test")
     const realFetch = globalThis.fetch
     vi.stubGlobal("fetch", async (input: string | URL | Request, init?: RequestInit) => {
       const url = new URL(input instanceof Request ? input.url : String(input))
+      if (url.pathname === WINDS_PATH) {
+        return new Response(windsGrib(url, { dirDegTrue: 320, speedKt: 20 }))
+      }
       return url.hostname === "aviationweather.gov" ? weather(url) : realFetch(input, init)
     })
     appRoot = await copyOfTheApp()
@@ -126,6 +119,7 @@ describe("planning and filing against a model that copies wrongly", () => {
   afterAll(async () => {
     await h?.close()
     vi.unstubAllGlobals()
+    vi.unstubAllEnvs()
     await rm(appRoot, { recursive: true, force: true })
   })
 

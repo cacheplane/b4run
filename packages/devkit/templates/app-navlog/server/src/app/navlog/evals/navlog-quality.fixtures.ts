@@ -39,7 +39,7 @@ const PLAN_TODOS = {
  * occurrence, from the moment the eval loads. computeNavlog fetches the live
  * winds, METARs, TAFs and advisories for the time the flight is flown, so a
  * fixed date would fall behind them; the next 1400Z is always within the
- * 24-hour winds product and the TAFs.
+ * winds forecast and the TAFs.
  */
 export const departureAt = (clock: string): { iso: string; brief: string } => {
   const iso = parseUtcInstant(clock).toISOString()
@@ -164,7 +164,8 @@ interface PlanScript {
  * the route, dispatches the performance subagent, and computes the navlog and
  * its forecast. The tools run for real (computeNavlog's numbers and
  * forecast are the code's, not the script's); lookupAirport,
- * findRouteStations and computeNavlog reach aviationweather.gov. The scripted
+ * findRouteStations and computeNavlog reach aviationweather.gov, and computeNavlog
+ * NOAA's GFS server for the winds. The scripted
  * computeNavlog call passes no stations: the stations findRouteStations finds
  * are live, so a script cannot know them, and the floor then reads the origin
  * and destination only. The subagent and the judge answer in their own

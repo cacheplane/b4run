@@ -1,7 +1,7 @@
 /**
  * The facts computeNavlog returns about the weather for one planned flight.
- * Every field is computed in code from aviationweather.gov data at the times
- * the navlog flies, so the planner narrates them and the Workbench renders
+ * Every field is computed in code from aviationweather.gov data, and NOAA's GFS
+ * model for the winds, at the times the navlog flies, so the planner narrates them and the Workbench renders
  * them; nothing here is a model's reading.
  */
 import type { FlightCategory } from "../flight-category.js"
@@ -19,7 +19,7 @@ export interface TimeWindow {
 export interface LegWind {
   /** 1-based, in route order. */
   readonly leg: number
-  /** The FB winds-aloft station id, e.g. "PDX". */
+  /** The forecast model's grid point nearest the leg's middle, e.g. "44.50N 92.75W". */
   readonly station: string
   readonly altitudeFt: number
   readonly dirDegTrue: number
@@ -27,7 +27,7 @@ export interface LegWind {
   readonly tempC: number | null
   readonly forUseFromUtc: string
   readonly forUseToUtc: string
-  /** The leg's whole flying interval lies inside the published FOR USE windows. */
+  /** The leg's whole flying interval lies inside the time the winds forecast is used for. */
   readonly covered: boolean
 }
 

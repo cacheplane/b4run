@@ -31,7 +31,7 @@ This file is for whoever edits the code. The agent's own runtime guidance is
 - **Subagent:** `src/app/navlog/subagents/performance` (POH lookups), allowed
   only its own tools and dispatched with `task({ subagent, input })`.
 - **Weather:** `computeNavlog` computes the weather facts in code: it times
-  each leg, takes the winds-aloft forecast for the time that leg is flown, and
+  each leg, takes the winds-aloft forecast (NOAA GFS) for the time that leg is flown, and
   returns a `forecast` block (categories now and at the airport's time,
   advisories and their relevance, coverage, the verdict floor) built by the
   rules in `src/lib/forecast/`. The coordinator narrates it and never

@@ -3,7 +3,7 @@
 The flagship [B4.run](https://github.com/cacheplane/b4run) example: a VFR flight
 planner for a Cessna 172N. It looks up performance in the 1978 172N POH tables,
 computes the navlog in code together with its weather facts from live
-aviationweather.gov data (no key), narrates those facts, and files an ICAO
+aviationweather.gov and NOAA forecast data (no key), narrates those facts, and files an ICAO
 flight plan only when the pilot asks and a person approves. Live planning uses a real model and API key; the unit tests
 and evals are keyless.
 
@@ -23,11 +23,23 @@ To run against a real model, set `OPENAI_API_KEY` and add `--live`
 (e.g. `pnpm --filter @b4-example/navlog-server eval -- --live`). The keyless
 path replays scripted model turns, so evals are deterministic and need no API
 key; the tools still run, so `computeNavlog` and the weather tools reach
-aviationweather.gov.
+aviationweather.gov and NOAA's forecast server.
 
 `computeNavlog` and the weather tools call the aviationweather.gov Data API,
 which needs no key and is cached in-process for five minutes. Set `B4_AWC_BASE_URL` to point them at a
 local stub instead.
+
+The winds aloft come from NOAA's Global Forecast System (GFS) through the NOMADS
+GRIB filter: a small GRIB2 file for the area of the route, read by
+`src/lib/grib2.ts`, with the wind interpolated to the cruise altitude at the
+nearest grid point, every quarter of a degree. (The text winds tables that
+aviationweather.gov served were discontinued in November 2026.) The filter needs
+no key either. NOAA asks for ten seconds between requests, so the client waits
+that long and keeps each answer for an hour; a flight usually needs one or two.
+GFS is a forecast model, not an aviation product: get a standard briefing before
+a real flight. When no winds forecast is available `computeNavlog` fails and says
+so, and never assumes calm air. Set `B4_GFS_BASE_URL` to use a local stub, such
+as one that answers with `scripts/stub-winds.mjs`.
 
 ## Run the live web client
 
@@ -49,9 +61,9 @@ Open `http://localhost:3010`. The key stays on the B4.run server; see
 |---|---|---|
 | Agent route | `src/app/navlog/index.ts` | the flight-planning coordinator, which narrates the computed weather facts |
 | Tools + typegen | `src/tools/` | `resolveDeparture`, `lookupAirport`, `lookupNavaid`, `findRouteStations`, `getMetar`, `getTaf`, `getWindsAloft`, `getAdvisories`, `computeNavlog`, `fileFlightPlan`, `readDoc`, `renderChart`; `computeNavlog` times each leg, takes the winds-aloft forecast for the time it is flown and returns a `forecast` block (each airport's category now and when you are there, the advisories and their relevance, coverage and the verdict floor); the tools take identifiers and the pilot's choices, never a coordinate or a navlog figure another tool returned (see below); `b4 typegen` writes their generated types |
-| Pure logic | `src/lib/` | great-circle and wind math, POH tables, the navlog core, the forecast rules (`src/lib/forecast/`: flight category, TAF at a time, advisory relevance, coverage, winds per leg, the verdict floor), the ICAO flight plan, the winds-aloft parser, the route corridor `findRouteStations` filters on |
+| Pure logic | `src/lib/` | great-circle and wind math, POH tables, the navlog core, the forecast rules (`src/lib/forecast/`: flight category, TAF at a time, advisory relevance, coverage, winds per leg, the verdict floor), the ICAO flight plan, the GRIB2 reader and winds-aloft grid, the route corridor `findRouteStations` filters on |
 | Waypoint snapshot | `data/navaids.json`, `scripts/build-waypoints.mjs` | navaids for `lookupNavaid` and the web route bar's waypoints, built from OurAirports; see below |
-| Winds-aloft stations | `data/winds-stations.json`, `scripts/build-winds-stations.mjs` | the FB station positions `computeNavlog` picks each leg's winds from |
+| Winds-aloft stand-in | `scripts/stub-winds.mjs` | answers the winds request with a GRIB2 file of any wind you like, for tests and offline runs; `test/fixtures/winds/` holds captured responses |
 | Subagents | `src/app/navlog/subagents/` | `performance`, scoped to its own tools, dispatched via `task({ subagent, input })` |
 | Planning | `src/app/navlog/plan.md` | seeded checklist becomes the thread's todos |
 | Memory | `workspace/AGENTS.md`, `memory.md`, `memory.ts` | prompt memory plus typed `recall`/`remember` for the pilot's own aircraft facts and preferences, which override the `aircraft/c172n.md` baseline |

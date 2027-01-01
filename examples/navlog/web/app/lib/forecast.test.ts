@@ -13,7 +13,7 @@ const FORECAST = {
   winds: [
     {
       leg: 1,
-      station: "PDX",
+      station: "44.75N 122.00W",
       altitudeFt: 9500,
       dirDegTrue: 28,
       speedKt: 17,
@@ -100,7 +100,7 @@ describe("an out-and-back's shared id", () => {
 describe("display lines", () => {
   it("reads one leg's winds", () => {
     expect(windsLine(FORECAST.winds[0])).toBe(
-      "leg 1: 028° at 17 kt, −4 °C, 9,500 ft (PDX), for use 1400Z–2100Z",
+      "leg 1: 028° at 17 kt, −4 °C, 9,500 ft (44.75N 122.00W), for use 1400Z–2100Z",
     )
   })
   it("rounds an unrounded temperature to a whole degree", () => {

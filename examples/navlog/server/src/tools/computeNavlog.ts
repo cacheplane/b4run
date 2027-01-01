@@ -6,14 +6,7 @@ import { hhmmZ, intervalCovered } from "../lib/forecast/coverage.js"
 import { fetchMetars } from "../lib/forecast/metar.js"
 import { fetchTafs } from "../lib/forecast/taf.js"
 import type { Forecast, LegWind } from "../lib/forecast/types.js"
-import {
-  chooseProduct,
-  cruiseWind,
-  cruiseWindNote,
-  FORECAST_HOURS,
-  fetchWindsProducts,
-  windWindows,
-} from "../lib/forecast/winds.js"
+import { cruiseWind, cruiseWindNote, fetchWinds, windsWindow } from "../lib/forecast/winds.js"
 import { assertFlightPlan, MAX_POINTS_BETWEEN } from "../lib/fpl.js"
 import {
   type Navlog,
@@ -30,7 +23,6 @@ import {
 } from "../lib/route-corridor.js"
 import { departureInThread, navlogIdOf, rememberNavlog } from "../lib/thread-navlogs.js"
 import { findWaypoint, type WaypointRef } from "../lib/waypoints.js"
-import { forUseWindow } from "../lib/winds-aloft.js"
 
 /**
  * What the pilot chose, and identifiers. There is no field for a coordinate, an
@@ -59,6 +51,18 @@ export type ComputeNavlogOutput = Navlog & {
   readonly navlogId: string
   readonly forecast: Forecast
 }
+
+interface LegWinds {
+  readonly winds: readonly LegWind[]
+  /** Legs flown on another level's wind, e.g. a cruise below the lowest one. */
+  readonly levelNotes: readonly string[]
+}
+
+/** How many times to fly the route on its winds before settling for the last. */
+const TIMING_ROUNDS = 3
+
+const sameForecasts = (a: LegWinds, b: LegWinds): boolean =>
+  a.winds.every((wind, i) => wind.forUseFromUtc === b.winds[i]?.forUseFromUtc)
 
 const midpoint = (a: NavlogWaypoint, b: NavlogWaypoint) => ({
   lat: (a.lat + b.lat) / 2,
@@ -108,7 +112,8 @@ function filingNotes(navlog: Navlog): string[] {
  * variation, times every leg, takes the winds aloft forecast for the time each
  * leg is flown, saves the navlog to reports/, and returns the legs with a
  * forecast block: categories, advisories, whether the forecasts reach the
- * flight (coverage) and the verdict floor. The forecast block is authoritative;
+ * flight (coverage) and the verdict floor. It fails when no winds forecast is
+ * available, and never assumes calm air. The forecast block is authoritative;
  * narrate it, never recompute it. The navlogId is how later tools refer to
  * this navlog.
  */
@@ -129,80 +134,59 @@ export default async (
     winds: waypoints.slice(1).map(() => ({ dirDegTrue: 0, speedKt: 0 })),
     ...(input.personsOnBoard !== undefined ? { personsOnBoard: input.personsOnBoard } : {}),
   }
-  const products = await fetchWindsProducts("all", ctx.signal)
-  const windows = windWindows(products, now)
+  const windows = [windsWindow(now)]
 
-  // Each leg flown on another level's wind (a cruise below 3,000 ft), from
-  // the last pick; the returned winds are always the last pick.
-  const levelNotes = new Map<number, string>()
-  const windsFor = (navlog: Navlog): LegWind[] =>
-    legIntervals(navlog).map(({ leg, startMs, endMs, midMs }) => {
+  // Each leg's wind, from the forecast for the middle of the time it is flown.
+  const windsFor = async (navlog: Navlog): Promise<LegWinds> => {
+    const winds: LegWind[] = []
+    const levelNotes: string[] = []
+    for (const { leg, startMs, endMs, midMs } of legIntervals(navlog)) {
       const from = waypoints[leg - 1] as NavlogWaypoint
       const to = waypoints[leg] as NavlogWaypoint
-      const choice = chooseProduct(products, midMs, now)
-      const product = choice ? products.get(choice.forecastHours) : undefined
-      const at = product ? cruiseWind(product, midpoint(from, to), input.altitudeFt) : null
-      if (!choice || !at) {
-        throw new Error(
-          `no winds-aloft station in the published products for leg ${leg} (${from.id}–${to.id})`,
-        )
-      }
-      const { wind } = at
-      const levelNote = cruiseWindNote(leg, input.altitudeFt, at)
-      if (levelNote === null) levelNotes.delete(leg)
-      else levelNotes.set(leg, levelNote)
-      return {
+      const { grid, use } = await fetchWinds(waypoints, midMs, now, ctx.signal)
+      const at = cruiseWind(grid, midpoint(from, to), input.altitudeFt)
+      const levelNote = cruiseWindNote(leg, at)
+      if (levelNote !== null) levelNotes.push(levelNote)
+      winds.push({
         leg,
         station: at.station,
         // The level the wind is for: the cruise, or the nearest forecast level.
         altitudeFt: at.levelFt,
-        dirDegTrue: wind.dirDegTrue,
-        speedKt: wind.speedKt,
-        // Interpolated between levels; a whole degree is the forecast's precision.
-        tempC: wind.tempC === null ? null : Math.round(wind.tempC),
-        forUseFromUtc: choice.window.fromUtc,
-        forUseToUtc: choice.window.toUtc,
+        ...at.wind,
+        forUseFromUtc: new Date(use.fromMs).toISOString(),
+        forUseToUtc: new Date(use.toMs).toISOString(),
         covered: intervalCovered(startMs, endMs, windows),
-      }
-    })
-
-  // Pass 1: calm air, for each leg's time. Pass 2: the forecast for those times.
-  const first = windsFor(navlogOf(base, clock))
-  let navlog = navlogOf({ ...base, winds: first }, clock)
-  // The winds changed the times. Re-pick each leg's product at its new mid-time;
-  // when a leg moved to another product, time the flight once more on those winds.
-  let winds = windsFor(navlog)
-  if (winds.some((w, i) => w.forUseFromUtc !== first[i]?.forUseFromUtc)) {
-    navlog = navlogOf({ ...base, winds }, clock)
+      })
+    }
+    return { winds, levelNotes }
   }
-  // Coverage is of the intervals the returned navlog flies.
+
+  // Time the flight in calm air to find which forecast each leg needs, then
+  // again on those winds. That moves the times, so a leg can need the forecast
+  // before or after; a few rounds settle it, and a flight that will not is noted.
+  let flying = await windsFor(navlogOf(base, clock))
+  let navlog = navlogOf({ ...base, winds: flying.winds }, clock)
+  let next = await windsFor(navlog)
+  for (let round = 1; round < TIMING_ROUNDS && !sameForecasts(flying, next); round++) {
+    flying = next
+    navlog = navlogOf({ ...base, winds: flying.winds }, clock)
+    next = await windsFor(navlog)
+  }
   const flown = legIntervals(navlog)
-  winds = winds.map((w, i) => {
-    const interval = flown[i]
-    return interval
-      ? { ...w, covered: intervalCovered(interval.startMs, interval.endMs, windows) }
-      : w
-  })
-  // One re-pick only. If a leg's final mid-time still falls under another
-  // forecast than the one its winds came from, keep these winds and say so.
+  // Coverage is of the intervals the returned navlog flies.
+  const winds = flying.winds.map((w, i) => ({ ...w, covered: next.winds[i]?.covered ?? false }))
   const unsettled = winds.flatMap((w, i) => {
+    const other = next.winds[i]
     const interval = flown[i]
-    const final = interval ? chooseProduct(products, interval.midMs, now) : null
-    if (!interval || !final || final.window.fromUtc === w.forUseFromUtc) return []
-    const used = FORECAST_HOURS.find((h) => {
-      const product = products.get(h)
-      return product !== undefined && forUseWindow(product, now)?.fromUtc === w.forUseFromUtc
-    })
-    const span = (from: string, to: string) => `${hhmmZ(Date.parse(from))}–${hhmmZ(Date.parse(to))}`
-    const where = final.covered
-      ? `falls in the ${final.forecastHours}-hour forecast (for use ${span(final.window.fromUtc, final.window.toUtc)})`
-      : "falls outside every published forecast's window"
+    if (!other || !interval || other.forUseFromUtc === w.forUseFromUtc) return []
+    const span = (wind: LegWind) =>
+      `${hhmmZ(Date.parse(wind.forUseFromUtc))}–${hhmmZ(Date.parse(wind.forUseToUtc))}`
     return [
-      `Winds for leg ${w.leg} are from ${used === undefined ? "the forecast" : `the ${used}-hour forecast`} (for use ${span(w.forUseFromUtc, w.forUseToUtc)}), but flown on those winds the leg's mid-time, ${hhmmZ(interval.midMs)}, ${where}; one re-timing did not settle it.`,
+      `Winds for leg ${w.leg} are from the forecast for use ${span(w)}, but flown on those winds the leg's mid-time, ${hhmmZ(interval.midMs)}, falls in the one for use ${span(other)}.`,
     ]
   })
 
-  const notes = [...winds.flatMap((w) => levelNotes.get(w.leg) ?? []), ...unsettled]
+  const notes = [...flying.levelNotes, ...unsettled]
 
   // En route: each intermediate airport waypoint, at the end of the leg
   // arriving there, then the corridor stations it does not repeat.

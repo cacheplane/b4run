@@ -1,57 +1,46 @@
 import type { B4ToolContext, ToolDisplay } from "@b4run/sdk"
-import { chooseProduct, type ForecastHours, fetchWindsProducts } from "../lib/forecast/winds.js"
-import { interpolateWind, type WindAtLevel, type WindsAloftProduct } from "../lib/winds-aloft.js"
-
-const WINDS_ALOFT_REGIONS = ["bos", "mia", "chi", "dfw", "slc", "sfo", "alaska", "hawaii"] as const
-export type WindsAloftRegion = (typeof WINDS_ALOFT_REGIONS)[number]
-export type { ForecastHours }
+import { cruiseWind, fetchWinds, windsWindow } from "../lib/forecast/winds.js"
+import { findWaypoint, type WaypointRef } from "../lib/waypoints.js"
+import type { WindAtLevel } from "../lib/winds-aloft.js"
 
 const UTC_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]00:?00)$/
 
 export interface WindsAloft {
-  readonly region: string
+  readonly waypoint: string
+  /** The forecast model's grid point nearest the waypoint, e.g. "44.50N 92.75W". */
   readonly station: string
+  /** The altitude the wind is for: the one asked about, or the nearest forecast level. */
   readonly altitudeFt: number
   /** The time asked about. */
   readonly validAtUtc: string
-  /**
-   * True when the product's FOR USE window contains validAtUtc. When false the
-   * wind is the nearest product's and the brief is preliminary.
-   */
+  /** False when the forecast does not reach validAtUtc, and the brief is preliminary. */
   readonly covered: boolean
-  readonly forecastHours: ForecastHours
-  readonly basedOn: string | null
-  readonly validAt: string | null
-  readonly forUse: string | null
+  /** When the model run started, and how many hours later the forecast is for. */
+  readonly basedOnUtc: string
+  readonly forecastHours: number
   readonly forUseFromUtc: string
   readonly forUseToUtc: string
-  /** Present when covered is false: why, in a sentence the brief can use. */
+  /** Present when the wind is for another time or level: why, in a sentence the brief can use. */
   readonly note?: string
   readonly wind: WindAtLevel
 }
 
 interface WindsAloftInput {
-  readonly region: WindsAloftRegion
-  readonly station: string
+  /** An airport or navaid, by identifier. */
+  readonly waypoint: WaypointRef
   readonly altitudeFt: number
   readonly validAtUtc: string
 }
 
 /**
- * Forecast wind and temperature at an altitude, from the FB winds-aloft
- * product for a region and one of its stations. Pick the station nearest the
- * leg; when the station is not in the product, the error lists the ones that are.
- * For a time or altitude the pilot asks about: computeNavlog already takes the
- * forecast for every leg of a plan. validAtUtc is that time as an ISO 8601 UTC
- * instant. The tool reads the 6-, 12- and 24-hour
- * products and uses the one whose FOR USE window contains that time; never
- * work out forecast hours yourself. covered false means no published forecast
- * covers the time yet, so the winds are preliminary.
+ * Forecast wind and temperature at an altitude over an airport or navaid, from
+ * NOAA's GFS model. For a time or altitude the pilot asks about: computeNavlog
+ * already takes the forecast for every leg of a plan. validAtUtc is that time
+ * as an ISO 8601 UTC instant; the tool picks the forecast for it, so never work
+ * out forecast hours yourself. covered false means the forecast does not reach
+ * that time yet, so the winds are preliminary.
  */
 export default async (input: WindsAloftInput, ctx: B4ToolContext): Promise<WindsAloft> => {
-  if (!(WINDS_ALOFT_REGIONS as readonly string[]).includes(input.region)) {
-    throw new Error(`region must be one of ${WINDS_ALOFT_REGIONS.join(", ")}`)
-  }
   const validAtUtc = input.validAtUtc?.trim() ?? ""
   const at = Date.parse(validAtUtc)
   if (!UTC_INSTANT.test(validAtUtc) || Number.isNaN(at)) {
@@ -60,48 +49,46 @@ export default async (input: WindsAloftInput, ctx: B4ToolContext): Promise<Winds
     )
   }
   const now = Date.now()
-  const products = await fetchWindsProducts(input.region, ctx.signal)
-  const choice = chooseProduct(products, at, now)
-  if (choice === null) {
-    throw new Error(
-      `the ${input.region} winds-aloft products have no FOR USE window in their header`,
-    )
-  }
-  const product = products.get(choice.forecastHours) as WindsAloftProduct
-  const station = input.station.trim().toUpperCase()
-  const levels = product.stations[station]
-  if (!levels)
-    throw new Error(
-      `station ${station} is not in the ${input.region} product; available: ${Object.keys(product.stations).join(", ")}`,
-    )
-  const note = choice.covered
-    ? undefined
-    : at >= Date.parse(choice.window.toUtc)
-      ? `No winds-aloft forecast covers ${validAtUtc} yet: the latest (${choice.forecastHours}-hour) is for use until ${choice.window.toUtc}. These winds are preliminary.`
-      : `${validAtUtc} is before the earliest winds-aloft forecast's FOR USE window, which opens ${choice.window.fromUtc}. These winds are the nearest forecast.`
+  const waypoint = await findWaypoint(input.waypoint, ctx.signal)
+  const { grid, forecastHours, use } = await fetchWinds([waypoint], at, now, ctx.signal)
+  const { station, levelFt, wind, fallback } = cruiseWind(grid, waypoint, input.altitudeFt)
+  const { fromMs, toMs } = windsWindow(now)
+  const covered = fromMs <= at && at <= toMs
+  const notes = [
+    ...(covered
+      ? []
+      : at > toMs
+        ? [
+            `The winds forecast is used up to ${new Date(toMs).toISOString()} and does not reach ${validAtUtc} yet. These winds are preliminary.`,
+          ]
+        : [
+            `${validAtUtc} is before the newest forecast starts, at ${new Date(fromMs).toISOString()}.`,
+          ]),
+    ...(fallback === null
+      ? []
+      : [`Winds ${fallback} ${levelFt.toLocaleString("en-US")} ft are not forecast there.`]),
+  ]
   return {
-    region: input.region,
+    waypoint: waypoint.id,
     station,
-    altitudeFt: input.altitudeFt,
+    altitudeFt: levelFt,
     validAtUtc,
-    covered: choice.covered,
-    forecastHours: choice.forecastHours,
-    basedOn: product.basedOn,
-    validAt: product.validAt,
-    forUse: product.forUse,
-    forUseFromUtc: choice.window.fromUtc,
-    forUseToUtc: choice.window.toUtc,
-    ...(note !== undefined ? { note } : {}),
-    wind: interpolateWind(levels, input.altitudeFt),
+    covered,
+    basedOnUtc: new Date(grid.runMs).toISOString(),
+    forecastHours,
+    forUseFromUtc: new Date(use.fromMs).toISOString(),
+    forUseToUtc: new Date(use.toMs).toISOString(),
+    ...(notes.length > 0 ? { note: notes.join(" ") } : {}),
+    wind,
   }
 }
 
 export const display = {
   icon: "web",
-  running: ({ station, altitudeFt }) =>
-    `Fetching winds aloft at ${station.toUpperCase()} for ${altitudeFt} ft`,
+  running: ({ waypoint, altitudeFt }) =>
+    `Fetching winds aloft at ${waypoint.id.toUpperCase()} for ${altitudeFt} ft`,
   done: (_input, out) =>
-    `Winds at ${out.station} ${out.altitudeFt} ft: ${out.wind.dirDegTrue}° at ${Math.round(out.wind.speedKt)} kt${out.covered ? "" : " (preliminary)"}`,
-  failed: ({ station, altitudeFt }) =>
-    `Couldn't fetch winds aloft at ${station.toUpperCase()} for ${altitudeFt} ft`,
+    `Winds at ${out.waypoint} ${out.altitudeFt} ft: ${out.wind.dirDegTrue}° at ${out.wind.speedKt} kt${out.covered ? "" : " (preliminary)"}`,
+  failed: ({ waypoint, altitudeFt }) =>
+    `Couldn't fetch winds aloft at ${waypoint.id.toUpperCase()} for ${altitudeFt} ft`,
 } satisfies ToolDisplay<WindsAloftInput, WindsAloft>
