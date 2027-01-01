@@ -55,6 +55,9 @@
     "scripts/release/adapters/npm.mjs": {
       "sha256": "0829ec269969b5bef205c21ed5e11b72307784df3ad86e25a65f195e32617bd0"
     },
+    "scripts/release/archived-0131.mjs": {
+      "sha256": "e5e27494d84a213bf0b404512080101f23b18dc6144a89893b23b59cd6a4ff3f"
+    },
     "scripts/release/artifact-store.mjs": {
       "sha256": "7a695cb7a1e9c0326f41da6f7629833d8f07f02d2de62b1c597cadb709787142"
     },
@@ -125,7 +128,7 @@
       "sha256": "d42bf04c988aa8d7a4a1f56daa18fa8c61e4fc8f85b9fd0905e1436a4417e814"
     },
     "scripts/release/observe.mjs": {
-      "sha256": "7fcfdd44b6a6cb142e743c651b372495802d9a28958608e89060129b12fe7615"
+      "sha256": "d8f5eb19b9c2329e6943f91dfd3acf29360e8b44f9f38da98c85b737e5a408ae"
     },
     "scripts/release/planner.mjs": {
       "sha256": "2e09281ff952da69e985de7802307b849b76525e838e4cab49516a3d05793433"

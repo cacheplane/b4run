@@ -5,6 +5,7 @@ import {
   normalizeAdapterEnvelope,
   snapshotJson,
 } from "./adapter-normalize.mjs"
+import { archived0131, matches0131Assets, matches0131Release } from "./archived-0131.mjs"
 import { extractActionsArtifactZip } from "./artifact-store.mjs"
 import { auditExecutorIdentity, authorizeAuditExecutor } from "./audit-executor.mjs"
 import {
@@ -180,17 +181,20 @@ export function createProductionTerminalPublicationVerifier({
   return npm !== undefined && attestations !== undefined
     ? async ({ candidate, release, releaseRecord }) => {
         try {
-          const verified = await observeProductionCandidate({
-            candidate,
-            inventory: await inventory.read({ ref: candidate.commitSha }),
-            marker,
-            git,
-            github,
-            npm,
-            npmAuditFactory,
-            attestations,
-            terminalRecordRef,
-          })
+          const verified = await observeProductionEvidence(
+            {
+              candidate,
+              inventory: await inventory.read({ ref: candidate.commitSha }),
+              marker,
+              git,
+              github,
+              npm,
+              npmAuditFactory,
+              attestations,
+              terminalRecordRef,
+            },
+            release,
+          )
           const { observation, diagnostics } = verified
           const plan = planRelease({ candidate, observation, mode: "controller" })
           return (
@@ -596,19 +600,28 @@ export function createProductionInventoryReader({
   })
 }
 
-export async function observeProductionCandidate({
-  candidate,
-  inventory,
-  marker,
-  git,
-  github,
-  npm,
-  npmAuditFactory,
-  attestations,
-  terminalRecordRef,
-  includeRecovery = false,
-  currentPublisherRun = null,
-}) {
+export async function observeProductionCandidate(input) {
+  return observeProductionEvidence(input)
+}
+
+// The optional listing is supplied only by the read-only terminal verifier.
+// No observation returned to a publisher can take the archival path.
+async function observeProductionEvidence(
+  {
+    candidate,
+    inventory,
+    marker,
+    git,
+    github,
+    npm,
+    npmAuditFactory,
+    attestations,
+    terminalRecordRef,
+    includeRecovery = false,
+    currentPublisherRun = null,
+  },
+  terminalRelease = null,
+) {
   if (typeof includeRecovery !== "boolean") {
     throw new TypeError("Production recovery inclusion flag is invalid")
   }
@@ -804,7 +817,18 @@ export async function observeProductionCandidate({
       )
     }
   }
-  const latestCi = mapCi(ciResult, ciWorkflowResult, identity, diagnostics)
+  const archived =
+    identity.version === "0.13.1" &&
+    terminalRelease !== null &&
+    (await archived0131({
+      candidate: identity,
+      release: terminalRelease,
+      bodySha256: sha256(Buffer.from(terminalRelease.body ?? "", "utf8")),
+      refs: tagRefsResult.value,
+      histories: [ciResult, ciWorkflowResult, publisherRuns, artifactResult],
+      github,
+    }))
+  const latestCi = archived ? null : mapCi(ciResult, ciWorkflowResult, identity, diagnostics)
   const preparedArtifactState = await timeDiscovery("actionsArtifacts", mapProductionArtifacts, {
     result: artifactResult,
     inventory: managedInventory,
@@ -814,6 +838,7 @@ export async function observeProductionCandidate({
   })
   const artifactState = preparedArtifactState
   const releaseState = await timeDiscovery("releaseEvidence", mapProductionRelease, {
+    archived,
     git,
     result: releasesResult,
     candidate: identity,
@@ -2105,6 +2130,10 @@ async function validateProductionManifestCi({ manifest, candidate, github, diagn
   ) {
     throw observationError("MANIFEST_CI_JOB_IDENTITY_MISMATCH")
   }
+  return sealedCiIdentity(manifest, candidate)
+}
+
+function sealedCiIdentity(manifest, candidate) {
   return ciIdentity("success", {
     workflow: manifest.ci.workflow,
     check: candidate.ciCheck,
@@ -2206,6 +2235,7 @@ function emptyProductionArtifacts(inventory) {
 }
 
 async function mapProductionRelease({
+  archived,
   git,
   result,
   candidate,
@@ -2298,6 +2328,14 @@ async function mapProductionRelease({
     }
     const remoteAssets = normalizeReleaseAssetInventory(assetsResult.value)
     assertReleaseAssetBudgets(remoteAssets)
+    if (
+      archived &&
+      (!matches0131Release(exactResult.value, sha256(Buffer.from(release.body, "utf8"))) ||
+        releaseMarker.phase !== "AUDIT_VERIFIED" ||
+        !assetsResult.value.every((asset) => asset.state === "uploaded") ||
+        !matches0131Assets(remoteAssets))
+    )
+      throw observationError("ARCHIVED_RELEASE_MISMATCH")
     if (releaseMarker.phase === "ABANDONED_PREPUBLICATION") {
       return await mapProductionAbandonmentRelease({
         candidate,
@@ -2338,12 +2376,14 @@ async function mapProductionRelease({
       throw observationError("RELEASE_BASE_ASSET_DIGEST_MISMATCH")
     }
     const manifest = parseProductionManifest(manifestBytes, { candidate })
-    const sealedCi = await validateProductionManifestCi({
-      manifest,
-      candidate,
-      github,
-      diagnostics,
-    })
+    const sealedCi = archived
+      ? sealedCiIdentity(manifest, candidate)
+      : await validateProductionManifestCi({
+          manifest,
+          candidate,
+          github,
+          diagnostics,
+        })
     const record = parseReleaseRecord(recordBytes)
     if (
       !manifestBytes.equals(canonicalManifestBytes(manifest)) ||
@@ -2385,6 +2425,7 @@ async function mapProductionRelease({
         diagnostics,
       },
       release.immutable && !release.draft,
+      archived,
     )
     if (smokeEvidence === null) {
       throw observationError("SMOKE_RECEIPT_EVIDENCE_INVALID")
@@ -2431,6 +2472,7 @@ async function mapProductionRelease({
         ),
       )
     const terminal = await timeDiscovery("terminalReceipts", observeReleaseTerminal, {
+      archived,
       git,
       candidate,
       controllerMarker,
@@ -3475,6 +3517,7 @@ function markerBaseAssets(marker) {
 }
 
 async function observeReleaseTerminal({
+  archived,
   git,
   candidate,
   release,
@@ -3508,6 +3551,69 @@ async function observeReleaseTerminal({
 
   const runId = marker.audit.workflowRunId
   const exactAttempt = marker.audit.runAttempt
+  const run = archived
+    ? null
+    : await readAuditRun({ runId, exactAttempt, github, diagnostics, candidate, marker, git })
+  const downloaded = []
+  for (const asset of terminalAssets) {
+    const bytes = await downloadReleaseBytes({ github, asset, diagnostics })
+    if (bytes === null || sha256(bytes) !== asset.sha256) {
+      throw observationError("RELEASE_AUDIT_ASSET_DIGEST_MISMATCH")
+    }
+    const result = parseCanonicalAuditBytes(bytes)
+    if (
+      result.version !== candidate.version ||
+      result.commitSha !== candidate.commitSha ||
+      result.manifestSha256 !== marker.manifestSha256
+    ) {
+      throw observationError("RELEASE_AUDIT_RECEIPT_IDENTITY_MISMATCH")
+    }
+    downloaded.push({ name: asset.name, bytes, result, sha256: asset.sha256 })
+  }
+  validateAuditAssetPhase({ marker, downloaded, run })
+  const status =
+    marker.phase === "AUDIT_VERIFIED"
+      ? "success"
+      : marker.phase === "AUDIT_RETRYABLE"
+        ? "failed"
+        : "dispatched"
+  const conclusion = status === "dispatched" ? null : marker.audit.conclusion
+  if (
+    !archived &&
+    ((status === "success" && (run.status !== "completed" || run.conclusion !== "success")) ||
+      (status === "failed" &&
+        (run.status !== "completed" ||
+          !ACTIONS_TERMINAL_CONCLUSIONS.includes(run.conclusion) ||
+          run.conclusion === "success")))
+  ) {
+    throw observationError("RELEASE_AUDIT_RUN_CONCLUSION_MISMATCH")
+  }
+  if (release.draft === false && (status !== "success" || release.immutable !== true)) {
+    throw observationError("RELEASE_PUBLICATION_TERMINAL_INVALID")
+  }
+  return {
+    audit: {
+      status,
+      version: candidate.version,
+      commitSha: candidate.commitSha,
+      manifestSha256: marker.manifestSha256,
+      workflowRunId: runId,
+      runAttempt: archived ? exactAttempt : run.runAttempt,
+      conclusion,
+    },
+    auditResult:
+      marker.phase === "AUDIT_VERIFIED"
+        ? (downloaded.find((asset) => asset.name === "audit-result.json")?.result ?? null)
+        : null,
+    abandonment: { requested: false, recorded: false, predecessor: null },
+    assets: downloaded.map((asset) => ({
+      name: asset.name,
+      sha256: asset.sha256,
+    })),
+  }
+}
+
+async function readAuditRun({ runId, exactAttempt, github, diagnostics, candidate, marker, git }) {
   const runOperation = exactAttempt === null ? "actions-run" : "actions-run-attempt"
   const [runResult, jobsResult] = await Promise.all([
     observeAdapter(
@@ -3539,7 +3645,7 @@ async function observeReleaseTerminal({
     git,
     github,
   })
-  const run = validateProductionAuditRun({
+  return validateProductionAuditRun({
     executor,
     value: runResult.value,
     jobs:
@@ -3549,62 +3655,6 @@ async function observeReleaseTerminal({
     candidate,
     marker,
   })
-  const downloaded = []
-  for (const asset of terminalAssets) {
-    const bytes = await downloadReleaseBytes({ github, asset, diagnostics })
-    if (bytes === null || sha256(bytes) !== asset.sha256) {
-      throw observationError("RELEASE_AUDIT_ASSET_DIGEST_MISMATCH")
-    }
-    const result = parseCanonicalAuditBytes(bytes)
-    if (
-      result.version !== candidate.version ||
-      result.commitSha !== candidate.commitSha ||
-      result.manifestSha256 !== marker.manifestSha256
-    ) {
-      throw observationError("RELEASE_AUDIT_RECEIPT_IDENTITY_MISMATCH")
-    }
-    downloaded.push({ name: asset.name, bytes, result, sha256: asset.sha256 })
-  }
-  validateAuditAssetPhase({ marker, downloaded, run })
-  const status =
-    marker.phase === "AUDIT_VERIFIED"
-      ? "success"
-      : marker.phase === "AUDIT_RETRYABLE"
-        ? "failed"
-        : "dispatched"
-  const conclusion = status === "dispatched" ? null : marker.audit.conclusion
-  if (
-    (status === "success" && (run.status !== "completed" || run.conclusion !== "success")) ||
-    (status === "failed" &&
-      (run.status !== "completed" ||
-        !ACTIONS_TERMINAL_CONCLUSIONS.includes(run.conclusion) ||
-        run.conclusion === "success"))
-  ) {
-    throw observationError("RELEASE_AUDIT_RUN_CONCLUSION_MISMATCH")
-  }
-  if (release.draft === false && (status !== "success" || release.immutable !== true)) {
-    throw observationError("RELEASE_PUBLICATION_TERMINAL_INVALID")
-  }
-  return {
-    audit: {
-      status,
-      version: candidate.version,
-      commitSha: candidate.commitSha,
-      manifestSha256: marker.manifestSha256,
-      workflowRunId: runId,
-      runAttempt: run.runAttempt,
-      conclusion,
-    },
-    auditResult:
-      marker.phase === "AUDIT_VERIFIED"
-        ? (downloaded.find((asset) => asset.name === "audit-result.json")?.result ?? null)
-        : null,
-    abandonment: { requested: false, recorded: false, predecessor: null },
-    assets: downloaded.map((asset) => ({
-      name: asset.name,
-      sha256: asset.sha256,
-    })),
-  }
 }
 
 export function validateProductionAuditRun({ value, jobs, candidate, marker, executor }) {
@@ -4667,6 +4717,7 @@ export async function observeDurableSmokeReceipts(input) {
 async function observeSmokeReceipts(
   { git, marker, candidate, github, rawAssets, diagnostics = [] },
   immutablePublication,
+  archived = false,
 ) {
   if (!Array.isArray(rawAssets) || !Array.isArray(diagnostics)) {
     throw new TypeError("Durable smoke observation inputs are invalid")
@@ -4836,49 +4887,51 @@ async function observeSmokeReceipts(
     }
   }
   if (!markerBound) return { assets: observed, smokes: [] }
-  // The durable receipt keeps the candidate identity. Its exact Actions attempt
-  // independently identifies the code that produced it, including repaired main code.
-  try {
-    const envelope = normalizeAdapterEnvelope(
-      await github.getActionsRunAttempt({
-        runId: marker.smoke.workflowRunId,
-        attempt: marker.smoke.runAttempt,
-      }),
-      { source: "github", operation: "actions-run-attempt", payloadKey: "value" },
-    )
-    const run = envelope.value
-    if (
-      envelope.status !== "PRESENT" ||
-      run?.id !== marker.smoke.workflowRunId ||
-      run.run_attempt !== marker.smoke.runAttempt ||
-      run.path !== candidate.publisherWorkflow
-    ) {
-      throw new Error("Durable smoke run attempt is not exact")
+  if (!archived) {
+    // The durable receipt keeps the candidate identity. Its exact Actions attempt
+    // independently identifies the code that produced it, including repaired main code.
+    try {
+      const envelope = normalizeAdapterEnvelope(
+        await github.getActionsRunAttempt({
+          runId: marker.smoke.workflowRunId,
+          attempt: marker.smoke.runAttempt,
+        }),
+        { source: "github", operation: "actions-run-attempt", payloadKey: "value" },
+      )
+      const run = envelope.value
+      if (
+        envelope.status !== "PRESENT" ||
+        run?.id !== marker.smoke.workflowRunId ||
+        run.run_attempt !== marker.smoke.runAttempt ||
+        run.path !== candidate.publisherWorkflow
+      ) {
+        throw new Error("Durable smoke run attempt is not exact")
+      }
+      if (run.head_branch === "main") {
+        const { authorizePostpublicationExecutor } = await import("./postpublication-executor.mjs")
+        await authorizePostpublicationExecutor({
+          candidate,
+          run,
+          git,
+          github,
+          workflow: candidate.publisherWorkflow,
+        })
+      } else if (
+        run.head_branch !== `v${candidate.version}` ||
+        run.head_sha !== candidate.commitSha
+      ) {
+        throw new Error("Durable smoke executor does not match the candidate")
+      }
+    } catch {
+      addDiagnostic(
+        diagnostics,
+        "github",
+        "actions-run-attempt",
+        "AMBIGUOUS",
+        "SMOKE_EXECUTOR_INVALID",
+      )
+      return null
     }
-    if (run.head_branch === "main") {
-      const { authorizePostpublicationExecutor } = await import("./postpublication-executor.mjs")
-      await authorizePostpublicationExecutor({
-        candidate,
-        run,
-        git,
-        github,
-        workflow: candidate.publisherWorkflow,
-      })
-    } else if (
-      run.head_branch !== `v${candidate.version}` ||
-      run.head_sha !== candidate.commitSha
-    ) {
-      throw new Error("Durable smoke executor does not match the candidate")
-    }
-  } catch {
-    addDiagnostic(
-      diagnostics,
-      "github",
-      "actions-run-attempt",
-      "AMBIGUOUS",
-      "SMOKE_EXECUTOR_INVALID",
-    )
-    return null
   }
   const selected = parsedReceipts.filter(
     ({ receipt }) =>
