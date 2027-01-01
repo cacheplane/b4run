@@ -30,6 +30,7 @@ import {
   type PermissionService,
   parkPermissions,
 } from "../../runtime/permissions.js"
+import { createRouteAssistantId, routeParamNames } from "../../runtime/route-identity.js"
 import type { StreamChunk } from "../../runtime/stream-types.js"
 import { stoppedResponses } from "../../runtime/thread-projection.js"
 import { notifyDevRunFinished } from "../../signals/dev-run-notifier.js"
@@ -102,7 +103,7 @@ async function* guardedChunks(
   native: NativeSubmission | undefined,
   options: ProtocolBoot,
   row: Invocation["run"],
-  routeId: string,
+  route: RuntimeRegistryEntry,
 ) {
   if (!native || !options.middlewareAfter) {
     yield* source
@@ -119,8 +120,9 @@ async function* guardedChunks(
     }
   }
   for await (const chunk of applyMiddlewareAfter(raw(), options.middlewareAfter, {
-    assistantId: native.agentId,
-    routeId,
+    assistantId: createRouteAssistantId(route.routeId, route.mode),
+    routeId: route.routeId,
+    params: route.params ?? {},
     threadId: native.input.threadId,
     runId: native.input.runId,
     principal: row.principal,
@@ -128,6 +130,18 @@ async function* guardedChunks(
     messages: fromRunAgentInput(native.input).messages,
   }))
     yield chunk.type === "chunk" ? { ...chunk, type: "token" } : chunk
+}
+
+// Route params reach tools through `configurable`. Only the address the Run
+// recorded fills them, whatever config the caller sent.
+function routeConfigurable(route: RuntimeRegistryEntry, row: Invocation["run"]) {
+  const names = new Set(routeParamNames(route.routeId))
+  return {
+    ...Object.fromEntries(
+      Object.entries(row.run.config?.configurable ?? {}).filter(([key]) => !names.has(key)),
+    ),
+    ...route.params,
+  }
 }
 
 function routeContext(
@@ -139,6 +153,7 @@ function routeContext(
   return {
     appRoot: options.appRoot,
     ...route,
+    routeParams: route.params ?? {},
     sandboxThreadId: "protocol-" + row.metadata.generation,
     threadId,
     ...(row.principal ? { principal: row.principal } : {}),
@@ -193,7 +208,7 @@ export function stoppedTurnPreparation(
       adapter: agentBackendAdapter,
       entry,
       config: {
-        configurable: { ...row.run.config?.configurable, thread_id: threadId, checkpoint_ns: "" },
+        configurable: { ...routeConfigurable(route, row), thread_id: threadId, checkpoint_ns: "" },
         durability: "sync",
       },
     })
@@ -374,8 +389,9 @@ export async function invokeProtocolRoute(
     const source =
       native && options.middlewareAfter
         ? applyMiddlewareAfter(raw, options.middlewareAfter, {
-            assistantId: route.assistantId,
+            assistantId: createRouteAssistantId(route.routeId, route.mode),
             routeId: route.routeId,
+            params: route.params ?? {},
             threadId: native.input.threadId,
             runId: native.input.runId,
             principal: row.principal,
@@ -420,7 +436,7 @@ export async function invokeProtocolRoute(
   const config = {
     ...invocationConfig,
     configurable: {
-      ...run.config?.configurable,
+      ...routeConfigurable(route, row),
       thread_id: threadId,
       checkpoint_ns: "",
       ...continuation?.configurable,
@@ -502,7 +518,7 @@ export async function invokeProtocolRoute(
     stopSignal,
   })
   try {
-    for await (const value of guardedChunks(source, native, options, row, route.routeId)) {
+    for await (const value of guardedChunks(source, native, options, row, route)) {
       const chunk = value as {
         type: string
         data: unknown

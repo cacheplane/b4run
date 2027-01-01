@@ -35,6 +35,7 @@ import {
   type RouteResumePayload,
   streamResolvedRoute,
 } from "../runtime/execute-route-core.js"
+import { createRouteAssistantId } from "../runtime/route-identity.js"
 import type { SandboxManager } from "../runtime/sandbox-manager.js"
 import type { B4StaticModules } from "../runtime/static-modules-core.js"
 import type { StreamChunk } from "../runtime/stream-types.js"
@@ -87,7 +88,6 @@ import {
 } from "./pending-interrupts.js"
 import { nativePost } from "./protocol/native-post.js"
 import type { ProtocolServices } from "./protocol/services.js"
-import { extractRouteParams } from "./request-context.js"
 import { claimRequestRun, releaseRequestRun } from "./request-run-admission.js"
 import { readResponseFormat, rejectResponseSchema } from "./response-schema.js"
 import { resolveRunEnvelopePolicy, validateRunEnvelope } from "./run-envelope.js"
@@ -359,25 +359,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value)
 }
 
-/**
- * The 1.0 schema is loose: unknown top-level keys survive the parse. Route
- * params are read off the KNOWN `RunAgentInput` fields only, as they were
- * when 0.0.59 stripped the rest — an AG-UI body key must not name a route
- * param it was never meant to fill. Taken from the schema's own shape, so a
- * field AG-UI adds later is known here without a hand-maintained list.
- */
-const RUN_AGENT_INPUT_KEYS: ReadonlyArray<keyof RunAgentInput> = Object.keys(
-  RunAgentInputSchema.shape,
-) as Array<keyof RunAgentInput>
-
-function knownRunAgentInput(input: RunAgentInput): Record<string, unknown> {
-  const known: Record<string, unknown> = {}
-  for (const key of RUN_AGENT_INPUT_KEYS) {
-    if (Object.hasOwn(input, key)) known[key] = input[key]
-  }
-  return known
-}
-
 /** Test seam: the stream normalizer, exported only for unit tests. */
 export const __normalizeB4StreamForTests = normalizeB4Stream
 
@@ -564,11 +545,12 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
     const resuming = b4Input.resume !== undefined || trailingToolMessage
     const middlewareRequest: MiddlewareRequest = {
       ...(middleware ? { body: structuredClone(parsedJson) } : {}),
-      assistantId: route.assistantId,
+      // The registered id, so a rule written against it covers every address.
+      assistantId: createRouteAssistantId(route.routeId, route.mode),
       headers: headersToRecord(request.headers),
       principal: requestPrincipal(request),
       method: request.method,
-      params: extractRouteParams(route.routeId, knownRunAgentInput(b4Input.raw)),
+      params: route.params ?? {},
       routeId: route.routeId,
       url: `${requestUrl.pathname}${requestUrl.search}`,
     }
@@ -1348,6 +1330,7 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
               ...withPrincipal(request),
               routeFile: route.routeFile,
               routeId: route.routeId,
+              routeParams: route.params ?? {},
               routePath: route.routePath,
               signal: run.signal,
               stopSignal: run.stopSignal,
@@ -1367,10 +1350,11 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
             // a rejection reaches both as the terminal error.
             const guardedRouteStream = middlewareAfter
               ? applyMiddlewareAfter(observedRouteStream, middlewareAfter, {
-                  assistantId: route.assistantId,
+                  assistantId: createRouteAssistantId(route.routeId, route.mode),
                   context: middlewareResult.context,
                   messages: b4Input.messages.map(toAfterMessage),
                   principal: requestPrincipal(request),
+                  params: route.params ?? {},
                   routeId: route.routeId,
                   runId: input.runId,
                   threadId,
@@ -1751,6 +1735,7 @@ async function closeAbandonedClientParks(options: {
       ...(options.principal ? { principal: options.principal } : {}),
       routeFile: parkedRoute.routeFile,
       routeId: parkedRoute.routeId,
+      routeParams: parkedRoute.params ?? {},
       routePath: parkedRoute.routePath,
       signal: options.signal,
     })) as ClosableAgentGraph

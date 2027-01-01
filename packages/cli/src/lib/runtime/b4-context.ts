@@ -17,6 +17,7 @@ export interface B4RouteContext {
 export function createB4Context(options: {
   readonly middleware?: Readonly<Record<string, unknown>>
   readonly principal?: import("@b4run/sdk").B4Principal
+  readonly params?: Readonly<Record<string, string>>
   readonly threadId?: string
   readonly signal?: AbortSignal
   readonly stopSignal?: AbortSignal
@@ -26,6 +27,7 @@ export function createB4Context(options: {
   const signal = options.signal ?? new AbortController().signal
   const middleware = options.middleware
   const principal = options.principal
+  const params = options.params
   const tools = Object.fromEntries(
     options.tools.map((tool) => [
       tool.name,
@@ -33,6 +35,7 @@ export function createB4Context(options: {
         await tool.run(input, {
           ...(middleware ? { middleware } : {}),
           ...(principal ? { principal } : {}),
+          ...(params && Object.keys(params).length > 0 ? { params } : {}),
           signal,
           fs: options.fs,
         }),

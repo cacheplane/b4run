@@ -101,6 +101,7 @@ function discovery(
   request: Request,
   storage?: ProtocolServices["storage"],
   webhooks?: ProtocolServices["webhooks"],
+  agentId?: string,
 ) {
   const backend = storage && runtimeStorageRegistration(storage)
   const workspace = workspaceDiscovery(options.sandboxManager?.workspaceProtocol)
@@ -112,7 +113,7 @@ function discovery(
       : "host-reduced"
   const background = profile !== "host-reduced"
   const grants = options.approvalGrants?.mode ?? "off"
-  return createAgentCatalog({
+  const catalogOptions: AgentCatalogOptions = {
     ...options,
     request,
     limits: {
@@ -177,7 +178,8 @@ function discovery(
           }),
         }
       : {}),
-  })
+  }
+  return createAgentCatalog(catalogOptions, agentId)
 }
 
 // Workspace associations, staged quota and inspector leases share a single
@@ -243,8 +245,8 @@ async function start(options: ProtocolBoot) {
       },
       deploymentId: storage.installationId,
       ...(options.policy ? { policy: options.policy } : {}),
-      catalog: (request) =>
-        discovery(options, request, executionAvailable ? storage : undefined, webhooks),
+      catalog: (request, agentId) =>
+        discovery(options, request, executionAvailable ? storage : undefined, webhooks, agentId),
       authorizeAgent: async (request, id) => authorizeProtocolAgent({ ...options, request }, id),
       supportsStateTransfer: async (agentId) =>
         options.registry.lookup(agentId)?.mode !== "agent" ||
@@ -311,7 +313,7 @@ async function start(options: ProtocolBoot) {
       if (!route) throw new ProtocolError("not_found")
       if (route.mode !== "agent") return []
       const bundled = options.boot?.staticModules?.routes.find(
-        (entry) => entry.assistantId === agentId,
+        (entry) => entry.routeId === route.routeId && entry.kind === route.mode,
       )
       const prepared =
         bundled ??
@@ -506,10 +508,10 @@ export function createProtocolRoutes(boot: Omit<ProtocolBoot, "protocolLimits">)
         )
           throw new ProtocolError("not_found")
         if (url.pathname.startsWith("/agents/")) {
-          const result = await handleAgentRoutes(request, url, async () =>
+          const result = await handleAgentRoutes(request, url, async (agentId) =>
             options.factory
-              ? (await open()).services.catalog(request)
-              : discovery(options, request),
+              ? (await open()).services.catalog(request, agentId)
+              : discovery(options, request, undefined, undefined, agentId),
           )
           if (result) {
             result.headers.set("Cache-Control", "no-store")

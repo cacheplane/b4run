@@ -1568,6 +1568,14 @@ export interface AgentOptions {
    */
   readonly retry?: RetryConfig
   readonly routeParamNames: readonly string[]
+  /**
+   * Route params a server resolved from the address of the request. When set,
+   * tools see these as `ctx.params` and no others: an input field with a
+   * param's name reaches a raw runnable's `configurable`, as before, and never
+   * a tool. When absent, the input fields named in `routeParamNames` are the
+   * params.
+   */
+  readonly routeParams?: Readonly<Record<string, string>>
   readonly signal: AbortSignal
   readonly stopSignal?: AbortSignal
   readonly stateFields?: readonly ResolvedStateField[]
@@ -1692,6 +1700,9 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
     if (options.stopSignal) config.durability = "sync"
     if (options.stopSignal) config.stopSignal = options.stopSignal
 
+    const toolParamNames = options.routeParams
+      ? Object.keys(options.routeParams)
+      : options.routeParamNames
     const resolver = options.subagentResolver
     const hasTaskTool = options.tools.some((t) => t.name === "task")
 
@@ -1714,7 +1725,7 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
             : {}),
           ...(options.offload ? { offload: options.offload } : {}),
           ...(options.summarization ? { summarization: options.summarization } : {}),
-          routeParamNames: options.routeParamNames,
+          routeParamNames: toolParamNames,
           ...(options.streamTransformers ? { streamTransformers: options.streamTransformers } : {}),
           ...(resolver ? { subagentResolver: resolver } : {}),
           ...(options.responseFormat ? { responseFormat: options.responseFormat } : {}),
@@ -1757,7 +1768,7 @@ export async function* streamAgent(options: AgentOptions): AsyncGenerator<AgentS
             tool,
             options.middlewareContext,
             options.offload,
-            options.routeParamNames,
+            toolParamNames,
             options.streamTransformers ?? [],
             RAW_RUNNABLE_MODALITY,
             options.principal,
@@ -1820,7 +1831,7 @@ function prepareAgentCall(options: AgentOptions): {
     config.recursionLimit = options.entry.recursionLimit
   }
 
-  const configurable: Record<string, unknown> = { ...params }
+  const configurable: Record<string, unknown> = { ...params, ...options.routeParams }
   if (options.threadId !== undefined && options.threadId.length > 0) {
     configurable.thread_id = options.threadId
   }

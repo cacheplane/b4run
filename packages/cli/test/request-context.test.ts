@@ -1,6 +1,6 @@
 import type { IncomingMessage } from "node:http"
 import { describe, expect, test } from "vitest"
-import { extractRouteParams, parseHeaders } from "../src/lib/dev/request-context.js"
+import { parseHeaders } from "../src/lib/dev/request-context.js"
 
 describe("parseHeaders", () => {
   test("preserves string headers", () => {
@@ -25,11 +25,5 @@ describe("parseHeaders", () => {
     } as unknown as IncomingMessage
 
     expect(parseHeaders(request)).toEqual({ "x-request-id": "request-1" })
-  })
-})
-
-describe("extractRouteParams", () => {
-  test("extracts named route parameters as strings", () => {
-    expect(extractRouteParams("/users/[userId]", { userId: 42 })).toEqual({ userId: "42" })
   })
 })
