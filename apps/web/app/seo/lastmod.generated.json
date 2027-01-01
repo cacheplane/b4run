@@ -12,19 +12,19 @@
       "recordDigest": "db6f6423e5208263d82b6d38adf76a49bff33b29114f4675a83c95c80a1a6655"
     },
     "/blog": {
-      "lastModified": "2027-01-01T08:23:59.000Z",
-      "sourceDigest": "16f7724286e1209602e1a7c3b07abff62a1252d9160817b8c43adf8538f80dcb",
-      "recordDigest": "fc15f399fee9eabf7a5cf0243fad230ff664180fccb82ce67705f9cd681f6701"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "32f8374de8a69511e1faaac29391aa83305d2f292f2168c9c66a25ddca00299d",
+      "recordDigest": "452401c8f41f43d6cb61ffe49d0846b11503bb19def1033d0cb3a2fc436e9bdb"
     },
     "/blog/tags/agents": {
-      "lastModified": "2027-01-01T08:23:59.000Z",
-      "sourceDigest": "37c1e4934d47dc36d2849b29c970bc01ca03ac97079a711422ce4be4aa70699f",
-      "recordDigest": "8a23ccf7959976a4b9fd5c35b2395f4e06960d350f07e8c47a6b0663e6413824"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "88e051975c80f6f9ceb74fe0491a8325403be14605b433cc355e89ee330c1861",
+      "recordDigest": "89ed4c473eb9f0d7372adaac7b8b292ea5ae4a0956effaa1957c2cb0ef2f1915"
     },
     "/blog/tags/patterns": {
-      "lastModified": "2027-01-01T08:23:59.000Z",
-      "sourceDigest": "2ae278bb37c3f40312a8fff8a8fee3cda0691fb2ae1f6b501459c9bc80f4c064",
-      "recordDigest": "29363506653c43abcca6283270e51990462e412b5232b0ae9c5eac2057a41370"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "3ed9910869cd0775ef616f063114afe59de306226e7fdf0d37390fea785dc48a",
+      "recordDigest": "025a95ecd03afda599a21e656c7f078f7a1a3f56ab4f0ae8686317461c6d45c6"
     },
     "/blog/tags/philosophy": {
       "lastModified": "2027-01-01T05:52:33.000Z",
@@ -37,9 +37,9 @@
       "recordDigest": "20f40020d19fd7175799ad28f9ec2ff600e3e999b4b3f8187866e9b6022180b2"
     },
     "/blog/tags/typescript": {
-      "lastModified": "2027-01-01T08:23:59.000Z",
-      "sourceDigest": "b65df5b21af225ce0f081df140648c3403e0002df8be52ec9f64e8e8b174186f",
-      "recordDigest": "537461455c7419f5ae58d336c53b0f7635b5b2d71b0c9d94e75217a3399f1de3"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "9802a154160c0e3fdea8266291e68886dea3ba248f7400ce9d314dc2967043b2",
+      "recordDigest": "6f8b25bc06f633a1fa5c6d5bae604ea02de6ac9e0ee15808d0bc2152e3ff59a5"
     },
     "/docs": {
       "lastModified": "2026-12-29T08:32:16.000Z",
