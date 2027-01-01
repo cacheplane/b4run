@@ -49,13 +49,14 @@ async function mockProvider(behaviour: Provider) {
     }
     response.writeHead(Number(behaviour), {
       "content-type": "application/json",
+      "x-request-id": "req_123",
     })
     // A 401 body echoes the credential, as some gateways do.
     const message =
       behaviour === "401"
         ? `${PROVIDER_MESSAGE}: bad header Authorization: Bearer ${API_KEY}`
         : PROVIDER_MESSAGE
-    response.end(JSON.stringify({ error: { message, type: "server_error" } }))
+    response.end(JSON.stringify({ error: { message, type: "server_error", code: "shard_down" } }))
   })
   await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve))
   cleanups.push(() => {
@@ -107,7 +108,7 @@ async function app(files: Record<string, string>) {
     agui: (agentId: string) =>
       post(`/agui/${encodeURIComponent(agentId)}`, {
         threadId: crypto.randomUUID(),
-        runId: crypto.randomUUID(),
+        runId: "client-run-7",
         state: {},
         tools: [],
         context: [],
@@ -131,7 +132,7 @@ function failureLines(): string[] {
 it.each([
   ["500", "error=InternalServerError", "status=500", "attempts=2", 2, PROVIDER_MESSAGE],
   ["429", "error=RateLimit", "status=429", "attempts=2", 2, PROVIDER_MESSAGE],
-  ["drop", "error=", "", "attempts=1", 1, "terminated"],
+  ["drop", "error=", "", "", 1, "terminated"],
 ] as const)(
   "logs one line for a provider %s, and tells no client",
   async (behaviour, error, status, attempts, requests, message) => {
@@ -162,10 +163,15 @@ it.each([
     expect(line).toContain("route=/chat#agent")
     expect(line).toContain(` ${error}`)
     expect(line).toContain(message)
-    if (status) expect(line).toContain(status)
-    else expect(line).not.toContain("status=")
+    if (status) {
+      expect(line).toContain(status)
+      expect(line).toContain("code=shard_down type=server_error request_id=req_123")
+    } else expect(line).not.toContain("status=")
+    expect(line).not.toContain("client_run=")
     expect(line).toContain("model=gpt-5.4-mini")
-    expect(line).toContain(attempts)
+    // A first request that was answered and then dropped is not countable.
+    if (attempts) expect(line).toContain(attempts)
+    else expect(line).not.toContain("attempts=")
     expect(line).not.toContain("\n")
 
     errors.mockClear()
@@ -174,6 +180,7 @@ it.each([
     expect(streamed.text).toContain("Run execution failed")
     expect(streamed.text).not.toContain(message)
     expect(failureLines()).toHaveLength(1)
+    expect(failureLines()[0]).toContain(" client_run=client-run-7 ")
     expect(errors.mock.calls.flat().join(" ")).not.toContain(PROMPT)
     expect(errors.mock.calls.flat().join(" ")).not.toContain(API_KEY)
   },
@@ -244,6 +251,24 @@ export default defineMiddleware({
   expect(rest).toEqual([])
   expect(line).toContain("error=RangeError")
   expect(line).toContain("after hook exploded")
+}, 60_000)
+
+it("does not log an after hook's reject as a failure", async () => {
+  const send = await app({
+    "src/middleware.ts": `
+import { allow, defineMiddleware, reject } from "@b4run/sdk"
+export default defineMiddleware({
+  handle: () => allow(),
+  after: () => reject(422, { error: "refused: the answer said X" }),
+})
+`,
+    "src/app/job/index.ts": "export const workflow = async () => ({ ok: true })",
+  })
+  const streamed = await send.agui("/job#workflow")
+  expect(streamed.text).toContain("RUN_ERROR")
+  expect(streamed.text).toContain("refused: the answer said X")
+  expect(failureLines()).toEqual([])
+  expect(errors.mock.calls.flat().join(" ")).not.toContain("the answer said X")
 }, 60_000)
 
 it("logs nothing for a Run that succeeds", async () => {
