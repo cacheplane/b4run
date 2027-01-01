@@ -12,34 +12,34 @@
       "recordDigest": "db6f6423e5208263d82b6d38adf76a49bff33b29114f4675a83c95c80a1a6655"
     },
     "/blog": {
-      "lastModified": "2027-01-01T07:11:36.000Z",
-      "sourceDigest": "6cd0def6c5b5807dab63bfe01d7814004f147839fb4ab5df9a2b63d96dd88fd5",
-      "recordDigest": "7d3a7e2b2a15d10ecfd7cf2b1b8b93986da2861561b9039965f57821a30401f7"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "402c0180b1871930a548080477c289aae7572efb3d5106230727f831f1b841c6",
+      "recordDigest": "475addd43fe5dea229a5b3fd56c6d6795af84a51eb9b26a6ce0fdd41e4fb3ba9"
     },
     "/blog/tags/agents": {
-      "lastModified": "2027-01-01T07:11:36.000Z",
-      "sourceDigest": "632a39529b9e1246e4fdfd7ab0647e4493a47b6feec13d473ef9138ddd4b6f6b",
-      "recordDigest": "fac117857355a14828539590f3313eef276c4631716881fb3f2daf03c33ab497"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "1d168308f37931c574ea39a1259fb1c205ecea61c3a74e9f7480a38741743f6d",
+      "recordDigest": "7a1070141bceffb79af2931da315e840f5d7ee6afdef181e4827f7ba3241d5d1"
     },
     "/blog/tags/patterns": {
-      "lastModified": "2027-01-01T07:11:36.000Z",
-      "sourceDigest": "ca7fe5aed77aa2c1d86d8a65034e71662d26424b0391a363072c6e86cc078a40",
-      "recordDigest": "e11b1aadec2d5db66b1394a128c88a7d0cf9d2dc3cb22a6dfad5fedca9c0565d"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "c46b2a639766b53318bfd5deba2d6eb3c828400142598026001d3f98ce1f2e3b",
+      "recordDigest": "5e25661041c3787856c67fb5b1bad6c7349fee636bd76b58b1e6efd531064db2"
     },
     "/blog/tags/philosophy": {
-      "lastModified": "2027-01-01T05:52:33.000Z",
-      "sourceDigest": "5b6e953fedf1f049c3ccf50a6911c6272f09a23b62bca2b10fdffde2b33251a6",
-      "recordDigest": "c8349753c9c53515c45bb50db485cf83f7827b9eef6a3c488cef1080ee733357"
+      "lastModified": "2027-01-01T08:46:45.000Z",
+      "sourceDigest": "fe6cb14173706fd40b884b3e0daaa1d8898d5e42d56f8f0ca327a475d5398e3a",
+      "recordDigest": "b2896634cf172d5e9b3ada1ee922a79a946e3ce8a62940319faa35fb53e527ce"
     },
     "/blog/tags/releases": {
-      "lastModified": "2026-12-31T23:01:02.000Z",
-      "sourceDigest": "f2d72af2e0767a254241483f044268cdcaf66213bcaa23a5fb9e467e297cbca2",
-      "recordDigest": "20f40020d19fd7175799ad28f9ec2ff600e3e999b4b3f8187866e9b6022180b2"
+      "lastModified": "2027-01-01T08:35:40.000Z",
+      "sourceDigest": "f1d2c4a075458d7bc20eecc497dfb9d42ce25b7e70f9631701749e6d726b3ba0",
+      "recordDigest": "448cb81582743474d7151c81feb8055c91516b59375ea19cd99c68ec0065a7a8"
     },
     "/blog/tags/typescript": {
-      "lastModified": "2027-01-01T07:11:36.000Z",
-      "sourceDigest": "8c0b46b0691cf71e36060b80c990563dac8644567323cf782aa8cf22ff818592",
-      "recordDigest": "e9987fbaa68558f1dedd0d7fc6f2870e893bf4085b3adb96a89e6a29ab5564c6"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "bc865bc8563469e9778b3fd8c9b91bd1474a0bfef993644e011bc229667ceb3c",
+      "recordDigest": "f2eebdafa2e00865a6dbce97a78d378ee03f2ec324ea2de4ac414619ca85ba55"
     },
     "/docs": {
       "lastModified": "2026-12-29T08:32:16.000Z",
@@ -52,9 +52,9 @@
       "recordDigest": "865d1dd8d9c678e300f09cda92651d802decae6dbd007bb7d8649fddee6a69d2"
     },
     "/docs/ag-ui": {
-      "lastModified": "2027-01-01T08:21:18.000Z",
-      "sourceDigest": "9b918735ddee9b91a2e3dc6d636184c43b5345d40d80f19e55435eb65ae50a88",
-      "recordDigest": "3908c45631e13e3b90be7e1bc8786e0f7902d04f2377975597c7b7565df32b54"
+      "lastModified": "2027-01-01T08:46:45.000Z",
+      "sourceDigest": "22f602a5dbadf11e4d1c98c2ebadcfe0157286d84214a7f51c4287204da6021e",
+      "recordDigest": "ac9314da2d1001ed02096d07c6bf45fc8367a507bc27be580cca0a8397b17944"
     },
     "/docs/agents": {
       "lastModified": "2027-01-01T05:54:37.000Z",
@@ -62,9 +62,9 @@
       "recordDigest": "0c73abe840f07c62e3ea139b12a561f2c2be8d09615ce8a7234ae6bd4f082b1c"
     },
     "/docs/api": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "4cd788e3db9fefd3ba1349369e76857e1b54d384ec549b9319fc8840f6d7a2ae",
-      "recordDigest": "a0c9921eb66d566b560648df9bdd8295ba3f082119a2854a8459733ddb26541b"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "ec2c58429ce0291eff8a2e623848e105d7d2bbe98494f7ab3e9eff1c0c7ca163",
+      "recordDigest": "bf71a0758e3efcd5a7a19cd19d52a290cef2d2230a9772af525ffbb5835fc839"
     },
     "/docs/api/ag-ui": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -1467,9 +1467,9 @@
       "recordDigest": "0b8f8bb6455d4986b51af75e48606957303ab40c056fe70b81b8f859b4550da7"
     },
     "/docs/api/cli/~/runtime/MaterializeResolvedRouteGraphOptions": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "e834cad785a568ea30664834ae3c1791fe26462702e86f335f299a481d2c21f6",
-      "recordDigest": "a8491227d80b4118f2e402b2d5f1ce74741527e7168f805b1b703066ee4768e1"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "7e88086557484bc0b3392ea9848f3fc99736e2cf50ff9ff30b1d18a8f3e59b2a",
+      "recordDigest": "ea002ed9f1654c82a79160337266f85e5af93e29e450a9bce14caaa276bcc1ce"
     },
     "/docs/api/cli/~/runtime/PendingInterrupt": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -1597,9 +1597,9 @@
       "recordDigest": "b03bd16b380ec2a99d087c89eda40c7d831abdd9cf866533f1a7fcffeca8042c"
     },
     "/docs/api/cli/~/runtime/createRuntimeFetchHandler": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "3e1e22950e7ffd07812b6c2f40cf1ead5631bb7074677bced641f2cfd6ba0920",
-      "recordDigest": "19c871d80dac8af356ae23d1f73de338040e83e678d785b93f6c3ea37cfd424f"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "c7e8bf3ef4c1233e72177ae5736783e32c8dee2ed1564a67b70c9e20beaa725e",
+      "recordDigest": "7abd2713995f5a2d852d4f6326dca3028eee66ea5326be205791665d524ea186"
     },
     "/docs/api/cli/~/runtime/createRuntimeRegistry": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -1607,9 +1607,9 @@
       "recordDigest": "877995b9154073784621dcce13d50988a6cdab871548d2106dca72ec5ad2dd5c"
     },
     "/docs/api/cli/~/runtime/createRuntimeRequestListener": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "bd449394ccc12cab26fed802db679b0f33084d361a2a6f9a2a4e0be5e1804971",
-      "recordDigest": "019220ac9965a173a98763285f734810d769c801cbcb4a4e19761d28f9662576"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "7ffe93ef950f027ae5e74ecd282a054f4ecae09092146703565adde9319f57fc",
+      "recordDigest": "4c074502489e91aed76ddee2a32b352bd1c90b18bf84ebbf32905eef70c420eb"
     },
     "/docs/api/cli/~/runtime/executeResolvedRoute": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -1707,9 +1707,9 @@
       "recordDigest": "1e18acc5bc4176f8269e6907d6369278fb04d5506fcf2634ae6ef03d1a31c350"
     },
     "/docs/api/cli/~/runtime/startRuntimeServer": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "ca1e6c372a791990af87a6def698b8b023cc68f3d21236c129d20f477974689f",
-      "recordDigest": "9559a45df06de01c97fc8d900eff0197a77711a1cf4e6f7ee9afac48f6db1486"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "0748f1baf1532db0c77332057afb8e3dda0e6c9709ab79d966392c6b45e66854",
+      "recordDigest": "58a8ae929d2c83542988451f269fb7d727b04eb662842c1676d60da7216b664b"
     },
     "/docs/api/cli/~/runtime/streamResolvedRoute": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -1797,9 +1797,9 @@
       "recordDigest": "ff58e620c0bcd6b00a3424596f7bf28e21623c42c9c0d9c59c955da09ee65287"
     },
     "/docs/api/core": {
-      "lastModified": "2026-12-30T20:02:46.000Z",
-      "sourceDigest": "744c245ec319835d146431f20e020d9f34f760cfc3872a165f65bdecf055aa7e",
-      "recordDigest": "3ce5dad59c350321dcfeca39e1f1b4bb27709a66379ba09df1e9e572745620b5"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "8099c366f9146238aaf98b1fc9475dd656a26f9bb89a89d7177ef15ed097165a",
+      "recordDigest": "66d09186a2540d381f3afd248f2acf27c3e58508c6231b68f035135797ff23e3"
     },
     "/docs/api/core/ABANDONED_5fCLIENT_5fTOOL_5fRESULT": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -1832,9 +1832,9 @@
       "recordDigest": "5243a72505050ca074b41b5512964a78f3cfcffeb4ba133e0c0e199792db1140"
     },
     "/docs/api/core/B4ToolDefinition": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "454691a4ad31219bda5d3533e4e5439fc84b58163350b98fc37dcb43fe4b267e",
-      "recordDigest": "048751377a2116e4e6c30ba7574c09ab24193f798804012335eba6dd8649143f"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "66bcd4bad2061304f148562ecee0d70379d3240afff9a2ccda5e11cb03298952",
+      "recordDigest": "d63cb3d43dbdf16439b68ba1f8bab0559b90f2cb872bfb3e3975b14bff93c398"
     },
     "/docs/api/core/BUILD_5fTARGET_5fNAMES": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -2077,9 +2077,9 @@
       "recordDigest": "b898ff3629b93bfb14279bc3ed20ff9e02890300afd2bf88b2337c108d639632"
     },
     "/docs/api/core/PromptFragment": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "23e68b32fcdd94b9d83b299ebbfbdff2607c0f62ce101c86732b6192822ec1c1",
-      "recordDigest": "14e7f77447b92a00fb42aaef37e0e4d2b247f1f1ae5f00923b4e8155bfbcb77d"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "2ade8b3d1c06d26d1645b5c6c9c8d92db3643fd25c7c2e41c8251f93c87c93cd",
+      "recordDigest": "440b3b2ae4520d1675562cd22fc4ae67f54bdb29aee98d6a26b3ff8f95a08bba"
     },
     "/docs/api/core/ResolveGuardedSubagentArgs": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -2200,6 +2200,16 @@
       "lastModified": "2026-12-30T20:02:34.000Z",
       "sourceDigest": "5a86a5f1a3350772cf49facbf6d2cf9d66ad1728e71b5b579c0e69e0c6248f81",
       "recordDigest": "1e98c705a3fe696be131f17181c428b6b61377364f0f66812e613b0c5465a275"
+    },
+    "/docs/api/core/ToolAware": {
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "427ebbc4d5e4085f2c4cd0932dd56a6255cb5ad4618d642f559487d9e2edf034",
+      "recordDigest": "b59235a6189cba513e7d743e737a6a49be7bf216c293d8e790c0c3061fa1e37b"
+    },
+    "/docs/api/core/ToolAwareText": {
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "94f2a8ec67e03de4a69a45f7047112ec88daaafc4ca88976424d03069a403be6",
+      "recordDigest": "10bb1fdb032d73812fc8ceab84318ca81358dc81735e0d9e448dd506b59b4203"
     },
     "/docs/api/core/ToolOrigin-type": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -2336,6 +2346,11 @@
       "sourceDigest": "5b90286ab1919e3f912eb3c62c9b89e0ecea8bd2b2d5157a4bfb410fb54364a5",
       "recordDigest": "8ac5e3a3c30abf4a87776cd8ea365a86e85446d60cd4fcd3d5223d2a5b4e653b"
     },
+    "/docs/api/core/fitToTools": {
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "c3d6500bea0a2035357ae0f507f7fd1266959b119c6a34578bcf616ae0e7cec2",
+      "recordDigest": "e5820082002ef4fd8614f5c041b7560fb560d13f02c5feb5bd3184126b78a445"
+    },
     "/docs/api/core/gateClientToolOp": {
       "lastModified": "2026-12-30T20:05:08.000Z",
       "sourceDigest": "9aa8ed55a861cbc798ed3223139d157d5bdc3fd7065e07b21c5e434139d17236",
@@ -2460,6 +2475,11 @@
       "lastModified": "2026-12-30T20:05:08.000Z",
       "sourceDigest": "7da7610c0e64506a8c0d5e0ace04a736585a985bab29c3a39acb00ffb87f7bed",
       "recordDigest": "cc1dbfc5892513ca88fe31749b23375bafd1c232dec1b9c81c2bdc1a3488e416"
+    },
+    "/docs/api/core/textForTools": {
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "367f59c2089ecd561e5222e1d51d512aecdf4266bcd7d04db8dee8f21a14633f",
+      "recordDigest": "2e7b28a63b5f4f3918d5d39eedc3ecd57ecf7e45e379c0776b3aab2e319f28d3"
     },
     "/docs/api/core/toRouteSegments": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -2707,14 +2727,14 @@
       "recordDigest": "c5d389312ce4d77f8cee3d951e5d1823b4629782d978a5b5af174db4acbaed95"
     },
     "/docs/api/generated-routes": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "378a4f361b04a70cae1e6b70f3fb18bdc53c3314f6106991282633399f0d368d",
-      "recordDigest": "6861836ab02081d0391c8488359b4ee1c9f6f7909efe78e69808e70cbd3a5fb8"
+      "lastModified": "2027-01-01T06:59:08.000Z",
+      "sourceDigest": "7aed670ec572bf725325e2addfeaf1568c9f0ab01e18f48e031a7e59ea3fca8d",
+      "recordDigest": "5d758ae50a52d67ee84fe087b90f78ca81d0f674387d72675906fae6f1d383a0"
     },
     "/docs/api/langchain": {
-      "lastModified": "2026-12-30T20:02:46.000Z",
-      "sourceDigest": "150a7f031a93e01004563e9f1f080b0d5fa45bdd7fc0d59f8bb860d6f848c6f5",
-      "recordDigest": "ff64cfc4a89fda2883703753aae224998caddb32a419163f384ae370910e9fda"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "b076932403c8ce596eb2253dd69d45fc55ac89e8d530ff930f3311597c958de5",
+      "recordDigest": "fe56d5c15f8766243587e7c41370d3a9bd2b02d27e56408952abf332425907c9"
     },
     "/docs/api/langchain/AgentStreamChunk": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -2812,9 +2832,9 @@
       "recordDigest": "0d71966f6a712f5bab026ffb16a79841e248fde82788b57c1df590f3b518605e"
     },
     "/docs/api/langchain/OffloadToolOutputCtx": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "62059321c253bb331c6d3273940b6de7c174aaa5a36653d8ea0fef4603424021",
-      "recordDigest": "4c61221786ab8a2e8094ce9e064ef3ff994cac96002f39bd926a3593ce6fd933"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "974d6c44916308c652cf58f945e53e39b9a9a34fe23d581948cc7f4cc3ce2ba0",
+      "recordDigest": "d5714c13b73f6b3fd3a8d16dcde2a2827879a5be9deec004056939e68cd65029"
     },
     "/docs/api/langchain/PreModelHookResult": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -2917,9 +2937,9 @@
       "recordDigest": "cc097b3cb5d2b3dee14db6d305cf0445b540b720c7080a1a70a8281c4c8a68f8"
     },
     "/docs/api/langchain/createChatModel": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "cd720b0ffb84aaf2e806f76ba2d3fb9960c4132863c5e28e3c65c424d42fac33",
-      "recordDigest": "1d6b5f88e9919b916c0a7f970fb021626cbeba3715f6fc26bbf85aa2990eec59"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "cb273f671c4e6acab158317e6e72e418c64ba5e33ab905cb67612a4d56d3f3b1",
+      "recordDigest": "13b2187b41acb7ab227a31e02cd7532a856b2beeb67d7315ec6fae6e846006ff"
     },
     "/docs/api/langchain/defaultSummarize": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -2962,9 +2982,9 @@
       "recordDigest": "b00f45a06972e4f5f729996d6c3b71914b23ea55b5e4dfd56a6e3145328a0a4e"
     },
     "/docs/api/langchain/materializeAgentGraph": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "2ef61025396d9a0ada8772c54b888477f9e0610a3391c4bf2a6c5938733e4eea",
-      "recordDigest": "f3cd138409622ad33d31d305ce2e19465194ca71e3965be22b84eb625b5c3a37"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "4f8b005b478dee554a3e6ea569e733d24abe95cea19611e7e82148719971e9ba",
+      "recordDigest": "72dcdf81eec237e99409664932b27f8150c4f794c987b10cea474e52515a6a87"
     },
     "/docs/api/langchain/materializeStateSchema": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -4532,9 +4552,9 @@
       "recordDigest": "90f28c6c3889651615b8c110c88a18850081d21ad790ab82b6ac1631e0613425"
     },
     "/docs/api/sdk": {
-      "lastModified": "2026-12-30T20:02:46.000Z",
-      "sourceDigest": "35a72b6693a3a5b8980d507ef29e394043ff24cfbfe37b5db1e0596f3d9e6f77",
-      "recordDigest": "e9cafad94a2a54b20ff572ff06e5d661024728737afcb561671e4146daed8fd0"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "e16b5144a2db1a74998530be45c389ee17af6de92e4c049cec4861b1e38728e6",
+      "recordDigest": "63ad799344aec4057f20183edb02d1777ba6bcb5f431e6081396176831a1d901"
     },
     "/docs/api/sdk/ANTHROPIC_5fMODEL_5fIDS": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -4547,9 +4567,9 @@
       "recordDigest": "3e43547aba6b05d4778063f7169cd3c8164b79bc935dfa1904690406c185bf84"
     },
     "/docs/api/sdk/APPROVAL_5fGRANT_5fMINTER_5fKEY": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "6a7151b9853dce3d76a31518da81f23b635b80cf4bc4623d35dbf60cb50f9e46",
-      "recordDigest": "3c880595ac6c58c5ab908175ecf21958f35b98c25f9841032b213ec2739cc7f0"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "15664a7108ec355a9215c13508275170ac22a929bb7437dd55658bbcd0295a5e",
+      "recordDigest": "ebc8f3202ef4ac56ec08fa6ccc12e3a121e63b62ea9bb4bb71b0fdd75eb7cfb0"
     },
     "/docs/api/sdk/APPROVAL_5fGRANT_5fMODES": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -4707,9 +4727,9 @@
       "recordDigest": "fc4f60c3c39306de17ce0e198b0d0c784215e97b47ddf01ac6e56d55da6aa9a2"
     },
     "/docs/api/sdk/B4ToolContext": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "90a0b48977f19c4b77206b716a1ffcedf43b6eefd5607809f84bad7b3086325c",
-      "recordDigest": "06d7da55058e98f004ed61b37b3d43ed94b81055a3e9d6f77871168f0f29c79f"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "c3c6a313dbf2f4558222f5eab7dd75e7cd9e08ac8cbad76f95d92e98de633ce7",
+      "recordDigest": "0d31d463cf49432c1496764885eed2c122a6ec47af1aa3470b2756f0d961e612"
     },
     "/docs/api/sdk/B4ToolStep": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -4752,9 +4772,9 @@
       "recordDigest": "95c1decf7140688ff3dca727e66c52afed33ff40d2c17c17dd8342919ab3b2c8"
     },
     "/docs/api/sdk/B4_5fERRORS": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "68dd2be887119bf59a2d4bfd15a6381d291dd098496017f8937260fe0754cbe8",
-      "recordDigest": "41208d932b5561ae35105c04e1324b80d986685f7ca2027aca1bbd0a0429bb5c"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "e0ab7ea64e7a2feebf89b6b51be25d5ac33786cb0b80a539e02ee12ee0755f57",
+      "recordDigest": "0c41e7105104c08e19e6b8de823609b7e160300f47fe77b660247f8094c00c79"
     },
     "/docs/api/sdk/B4_5fSTEP_5fEVENT_5fNAME": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -4987,14 +5007,14 @@
       "recordDigest": "9978bde1c19df2144da105de5bbc4533ad74d450b5f30366083da20d7ace5fa0"
     },
     "/docs/api/sdk/MiddlewareAfterRun": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "ab0fea0d94e3821af16a5538d2f7201cbfd9c63654ebf07ff9acc909256b214e",
-      "recordDigest": "43b4ac473db9e7a2d0997c55e693b26b587acc82178848d63b13e6769c7ae5eb"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "66daa67200083e79c65f631ede0d32ffc1d3bf62edf49b60e3016425df169be3",
+      "recordDigest": "a8dad23535894e99bc0d223249928280d99d65561e3c18c582b09bf512515525"
     },
     "/docs/api/sdk/MiddlewareDefinition": {
-      "lastModified": "2026-12-30T20:05:08.000Z",
-      "sourceDigest": "8284d2012240c85f6d42437b22044047d5221585ee9c8a2b4e4aa4bfc262a4d9",
-      "recordDigest": "692e24ea9ba951dd860a91bf3833d0f809a7134c2604cf25595099861d201853"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "a85c80f7bf4b5db6a0fa9f23cab28199a6ece8f5644a48d3d98f209d67477856",
+      "recordDigest": "036f63d55b05db61d8fff3362219b35a939773b58ea685397c3bcf4c0efe2eaf"
     },
     "/docs/api/sdk/MiddlewareHandler": {
       "lastModified": "2026-12-30T20:05:08.000Z",
@@ -5002,9 +5022,9 @@
       "recordDigest": "8e0718e65456542172efbfe55ad2aa10ec580051ce09d8d78b1b40047f18daea"
     },
     "/docs/api/sdk/MiddlewareRequest": {
-      "lastModified": "2026-12-30T20:02:34.000Z",
-      "sourceDigest": "62e45f360083618d8cbf15bead156c5aab879a4405090e0ea140f7b05454dddd",
-      "recordDigest": "e083a0f0b0fc51c8301b91648912abd57c24395cb9983d4364dc0143a52fe540"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "a5b24ad830431603c890c69862c291bad3365a42d5320ad810692b1e567887f7",
+      "recordDigest": "c54d8415eb7d2ae06d9e322ce91734a145ab590b12f5daccb68ccac839235fb6"
     },
     "/docs/api/sdk/MiddlewareResult": {
       "lastModified": "2026-12-30T20:02:34.000Z",
@@ -8392,19 +8412,19 @@
       "recordDigest": "fbd8a797655a538b9b346d8599f16e88a7764828f45b2628a910f2df1f1e2a53"
     },
     "/docs/cli": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "88de590950b5f68db9e06fc8de7b42a936206fb2221adff6d4cb075cd9421f76",
-      "recordDigest": "e21ea81c5bc4bee00aba07756053113951624131225cd3ec18c43a47dcbc0ca1"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "fdf63da3ff66c876e1e2c914eab35b9e218873b095bd77bc5c926fbbc99abe2f",
+      "recordDigest": "0671aa2a600fa7871b33ff13e4dd76783ebe6533c557eb266742d15d71878c61"
     },
     "/docs/configuration": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "8521c9c1ccfe46cc1ec9cdff9692058d1a229035a47d2046e78a818f7dbc3362",
-      "recordDigest": "6d75d266444ab6845635bf213568e63bc48016e72ab51a2702d56257079307c2"
+      "lastModified": "2027-01-01T08:38:52.000Z",
+      "sourceDigest": "6324ce5086916941cf6fda9d4a6d6327c9d34afc0f1cac002f6668ef6d76c89f",
+      "recordDigest": "ba8e5719d2ed4046e28e32e546e6ebd7cf36a2db7dedaa6cb84b807dcd08503b"
     },
     "/docs/context-management": {
-      "lastModified": "2026-10-20T19:28:17.000Z",
-      "sourceDigest": "25227fe799ab349dacfa912d31a94d2ebad585d2e686cc239102859cbb7db128",
-      "recordDigest": "cc6d72186500618136806ebebdca4d5af16146f103c592070cf9b59625c16546"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "d196ff558c0305e90751ec1a9f57d24ad6a447b98e886e327a4a5e1d9bec88ba",
+      "recordDigest": "114250527293ff044ce4c65dedf92e5baebd6b39e97078374089af83a93116f0"
     },
     "/docs/deployment": {
       "lastModified": "2026-09-23T06:30:00.000Z",
@@ -8442,9 +8462,9 @@
       "recordDigest": "79f69f2c8f458ccfcb2f5b032163061dac63c42b0dce4fd72bfed36df265ad08"
     },
     "/docs/dev-server/agent-protocol": {
-      "lastModified": "2027-01-01T08:21:18.000Z",
-      "sourceDigest": "bd2eac789850cb52e57d11fa9ddf22c85afaa1c293d09936df88e5040cbc9982",
-      "recordDigest": "ec7c5a4f19324bdf402daeefa046f88713f9f6770b367ac454a333fd50b9c015"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "f6f6e3da7d59d6bb21ba6725829723026fbe738ca3a1bfca4201eea5a1c5950f",
+      "recordDigest": "db13595a5f6f475516a048fc0ea3fd95dde5acb08938ba29d278bb337d53c91c"
     },
     "/docs/embedding": {
       "lastModified": "2027-01-01T08:21:18.000Z",
@@ -8452,14 +8472,14 @@
       "recordDigest": "1579f3195a21597265c05a7bbdab20f906d4b25eb62857e651449790b88407a5"
     },
     "/docs/errors": {
-      "lastModified": "2026-10-08T16:31:57.000Z",
-      "sourceDigest": "09c450f295dd08d2363231bd4fdda762f309ba94f790d99d048eb71b79de477b",
-      "recordDigest": "47a25f99e143c29052b95797a9dbda93d0edc1297e31ae93934ba1c8fbb6be2c"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "29e521b3800315214369977b0d6481eaf8717b7082fe009a4fc4876a496a69ef",
+      "recordDigest": "c5c17d481953b23217d99d06b9afac05704a062310d1248603911b1672dd8dc0"
     },
     "/docs/evals": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "9ad58ebc0b9478af122caab86a0b53dab31d5aa8fb0a3870a8acc557a3359ec0",
-      "recordDigest": "0f0a2f11f9ed922ca3f1c5a4b931dae0f010700ddc4f07c41bd9f11f8bbc89a1"
+      "lastModified": "2027-01-01T08:23:59.000Z",
+      "sourceDigest": "352ec85b565475e66e342262793e85d2d835b70dfdd5ba14c9d9d025f9f2295d",
+      "recordDigest": "68cabdc07040f791c704205524726447aba546008dc518ed1d285fc8d89f659b"
     },
     "/docs/faq": {
       "lastModified": "2026-10-04T23:15:09.000Z",
@@ -8477,9 +8497,9 @@
       "recordDigest": "8dc110528b2ebf8c21a12b657e4f67b8ad3da130b10b110efcdfa13419a7e865"
     },
     "/docs/memory": {
-      "lastModified": "2026-10-08T23:13:19.000Z",
-      "sourceDigest": "53a1c0fb09eeb2bac75c62b6271336e0344df7056e8deb752ff0bf0a6ce2ea62",
-      "recordDigest": "14df57c47301f144c7a66920f89f726f374ca59b43791f564b48089aed2c5ca8"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "65c27c77e450c7f6e85c060594ab5498474e66df50bc8808d72306624c1ff988",
+      "recordDigest": "978da7e11d5cdfb15e2f21f51e9820ab66d4fa963a62883c7e8e59929ec3fb8f"
     },
     "/docs/memory/browse": {
       "lastModified": "2026-12-14T23:40:25.000Z",
@@ -8507,19 +8527,19 @@
       "recordDigest": "7695d966b9d7f333aa1264bb856e1f478bf6c992c2b289d1a12878fac1a47b17"
     },
     "/docs/mental-model": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "77c9b2c73092504810215d25f395bbb5053abd75d3e962ca491d643a896ca427",
-      "recordDigest": "c24306b7d11b086677a3c7451e726a9ebb4fbb93095cf117afb94e30fdddc90d"
+      "lastModified": "2027-01-01T07:06:44.000Z",
+      "sourceDigest": "5b8fb33b404def50347f6f104719bb8879707796af7645d7c88d85641154bcae",
+      "recordDigest": "2e30d06fb02763d64d5283dc1c330c4d0f1deac40fc9ae14028d4c4267551fb7"
     },
     "/docs/middleware": {
-      "lastModified": "2027-01-01T06:59:47.000Z",
-      "sourceDigest": "aa551bcc3891ad69beca11c960e41916b8c93e67c631b20a36d87c579c1abd05",
-      "recordDigest": "a6d669643dccd1be1601e8d85c914c19ea0be5df3b591115090401c26a7a175a"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "362c0cd06e681dc8470c93f68967288f1dd72598633e7c47319392a969a9610d",
+      "recordDigest": "517da0aaf6a260d5d59ddd94358b65f924ffe6ff81b30579606568c211bbc3bd"
     },
     "/docs/migrating-from-langgraph": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "93b40149d39c44f23625191815b358e69e1bdb73b3ade0c8d2926d403deec977",
-      "recordDigest": "6b5304dda3ae9944862529b94e882e07fa89a5a929ab63bacae5dab99993eac1"
+      "lastModified": "2027-01-01T06:59:08.000Z",
+      "sourceDigest": "f3a46184289c2a4a835a72cd59ce20d8e2f46a7e16a74c98007cd06445180cc8",
+      "recordDigest": "178a174b95d72bbcf47b88248b48fafad877f563f30c519e42e6ce7cc8476122"
     },
     "/docs/observability": {
       "lastModified": "2026-09-23T06:30:00.000Z",
@@ -8533,13 +8553,13 @@
     },
     "/docs/persistence": {
       "lastModified": "2027-01-01T08:41:03.000Z",
-      "sourceDigest": "d05155bd1a085b9b1500df3032b2ec8347b2bb7d1ae3d471e8b161fab393b750",
-      "recordDigest": "5c29565191b48e1968bd080c405be46c4d6892542baf8aa5c0a29110973b1f11"
+      "sourceDigest": "93c959bfbd77db1cf2077bd6e8e9ca59df8ffc84ebf714cd9c2a537eaaa7abcd",
+      "recordDigest": "477f93f01c1ec143e9aded7d36d104b160b8e98745a7c99b013af4377ce86ebc"
     },
     "/docs/planning": {
-      "lastModified": "2026-12-13T23:12:10.039Z",
-      "sourceDigest": "46c76bba2a6df24175d58c0659bed5c0b6b325d3b6e1f9ddcbf3bfbd9d6148ad",
-      "recordDigest": "6317550cdb690a758aa9fbe33b6185273090a842caa3716a1880dc9d0c7086a9"
+      "lastModified": "2027-01-01T06:58:37.000Z",
+      "sourceDigest": "15b1f7ce6ebb25f87dc2ecb9ee111659f78e341451b9053b6349c4f82e330993",
+      "recordDigest": "01345d36b064c66a3e09d7c670b563c9b2b908db1540b36517f6b4a6ae05cb82"
     },
     "/docs/production-topology": {
       "lastModified": "2027-01-01T08:21:18.000Z",
@@ -8572,19 +8592,19 @@
       "recordDigest": "43f805eaa1297bc0b6450203cf0f3a1d05ba9888530761e11950c6e9538c04b5"
     },
     "/docs/recipes/flight-planner": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "87971690f12ed6889d8f5e13c2fc0abc7498663bc3c1aa3cdb4aadea42e25e41",
-      "recordDigest": "ed6e2c5b62f329601484d0fa4084c50c15fea23421d06808d871b1452c795ee8"
+      "lastModified": "2027-01-01T08:23:59.000Z",
+      "sourceDigest": "72d81cdcd093133965a3fe9af1c196da0d705a4647544d40b2d080c102493988",
+      "recordDigest": "08000e9290567cef16436de5cd2a4ae2a06543fbac597db00bf454cf47998fd0"
     },
     "/docs/recipes/flight-planner-web-ui": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "67fd092373d27b2f546a758e564e15e03f647ffc1dae8f11c8e7154fad7acc5a",
-      "recordDigest": "0270f3348f77e58ae47b2ca731bccebbb13f2eb69b93c74da68a5a9a5f0c75cf"
+      "lastModified": "2027-01-01T07:06:44.000Z",
+      "sourceDigest": "a9e4d8373008e61bbf97a22fe09951aa38260d01f284c059c91aa93eeea0651d",
+      "recordDigest": "640837dfbe890b6fdee4a3a52808a8adc67358f2ba6074f9e6b9b344a69e62c4"
     },
     "/docs/recipes/navlog": {
-      "lastModified": "2026-11-06T16:46:36.000Z",
-      "sourceDigest": "121c1a6ec852fe5669a77ff4eac88db830f711d899630f7a67a1ca232d15c3b8",
-      "recordDigest": "49ea36dc3779cf493288dee58673efc273d09859ed737096ba919ae3c0f89525"
+      "lastModified": "2027-01-01T08:23:59.000Z",
+      "sourceDigest": "dfcd5ed83610a3e69fb9436067c049255777cce1d9c3fe3f864266547904bbea",
+      "recordDigest": "1efa3055b8383e5f580481b120bd9850812284ec6db44d5ee02321f49d78d657"
     },
     "/docs/recipes/retry-flaky-tools": {
       "lastModified": "2027-01-01T08:41:03.000Z",
@@ -8597,14 +8617,14 @@
       "recordDigest": "76ff46275f05d60888cf793fe75691eb04200c43fecfccf69f07b56344572870"
     },
     "/docs/recipes/stream-output": {
-      "lastModified": "2026-12-13T23:12:10.039Z",
-      "sourceDigest": "df7bc6e41d2d8f45b2c81f1e3a72c2eca632f727455220b4e26f5af449463898",
-      "recordDigest": "c9424275e0b7f2e21dba7f7883aa04395cfd0ebe22de6112adbd2b03930bde54"
+      "lastModified": "2027-01-01T08:46:45.000Z",
+      "sourceDigest": "45e87b53b876972e056b8b8e7d90be80d00938c41af114c852f24c58864a388a",
+      "recordDigest": "f4b4fdf0d5534ee129c06c1e4d0cc398450973dfbc7bcfa429bd54e5e9ff967d"
     },
     "/docs/recipes/typed-state": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "3de6f1efacc13c28d4feb33069fedbd78c3d5afaf45719eba9dafec154f805b5",
-      "recordDigest": "df590e754cebfab2f7cfaa3bd610430f824449e293044116ca724152cbab7bd7"
+      "lastModified": "2027-01-01T06:59:08.000Z",
+      "sourceDigest": "6ff79f87fde9cfc3da3b18027562eaf4a9bfe7d76a7e08a70c55c37b9e2a199e",
+      "recordDigest": "d50ca9255f35994b6de260ad1764de53d399fe8a6e4f78969040af5d9351398d"
     },
     "/docs/retry": {
       "lastModified": "2027-01-01T08:41:03.000Z",
@@ -8632,19 +8652,19 @@
       "recordDigest": "77c273007b5fb221727b17de6060eadf6ebd30d9c1bc021eda2f5d69da40f249"
     },
     "/docs/skills": {
-      "lastModified": "2026-09-23T06:30:00.000Z",
-      "sourceDigest": "669f2d0504a8ccdf7d1a3cb75ca076065c2048e44d9561fee9447d890597c898",
-      "recordDigest": "85376ce6b1cf33c842cc5e7aa8a134e73c3d34e364952901650eaf259a748ecb"
+      "lastModified": "2027-01-01T06:58:37.000Z",
+      "sourceDigest": "89f4f5e61aad85298f44dcb50824fa6573f2f4c93abeeba27c1675441ecb32de",
+      "recordDigest": "c3381c4b18b317f9efb24764eea786804d9b30b07a83f5d996e8d53a1f2257fd"
     },
     "/docs/state": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "7e8fc2db51dc825d60e4a33f1a5e1a103b63ab3ef5aab989842dcc3c8918af7f",
-      "recordDigest": "6f60e92a43e692d88517ba4466395d61d65140954d25aabd3161543bc7f25617"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "e0d304fd4db4ff5f74798dc1c6f7580685c08f3ec70e8a38dd7cf68141e35ced",
+      "recordDigest": "6f78480bb75a77af3c5ba1966502ddbbd70217e147a8e267f3256921470cd7a0"
     },
     "/docs/subagents": {
-      "lastModified": "2026-12-24T06:08:09.000Z",
-      "sourceDigest": "32bf0e29ec0e3812dd925aaf6e44d3a823d8119208f53cfc3c0c1a289afd1785",
-      "recordDigest": "c6fc085a51fe891bcce4dec474c8edb4342ad64b28f0efe58f8849d32fc2bdf3"
+      "lastModified": "2027-01-01T08:34:53.000Z",
+      "sourceDigest": "5f401ca13bc9febac79e54cbbf28f421b13ddc99bd0897cc8fad2b34770655b2",
+      "recordDigest": "e934ba76628d02448770c78c7486a4133219f6da13c0e17811f13b268ee0f870"
     },
     "/docs/testing": {
       "lastModified": "2026-10-04T23:15:09.000Z",
@@ -8652,9 +8672,9 @@
       "recordDigest": "c4f573584627baa3ebfcb7d59d1a260a1e063950ece4cdecc18cacc1058b72c4"
     },
     "/docs/testing-agents": {
-      "lastModified": "2026-10-15T21:27:49.000Z",
-      "sourceDigest": "3a6bd5ef082ab68e30ec6ee4475c8ffe0c193118e7bf3743ed624840153fb6b9",
-      "recordDigest": "bc60e39b235bce794482f9d15f21cea49ec8a7f8aa0c4a9efa4ee01b88af5500"
+      "lastModified": "2027-01-01T08:23:59.000Z",
+      "sourceDigest": "9c775b5b5a18c4eea7300fde454fdefbd7444ff00d712d41c7819a561b973f87",
+      "recordDigest": "001d081973f89433975d0cb03fafebf703c434a43c8383577666df6139495d03"
     },
     "/docs/testing-agents/fixtures": {
       "lastModified": "2026-10-08T04:29:11.000Z",
@@ -8672,9 +8692,9 @@
       "recordDigest": "dbf9cf90ff3d362f0bd418fe73c7207391b3432b7a5c28eaa822e12f090588a3"
     },
     "/docs/tools": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "d1ae4432d0070303d192426c80d8b30efbae200cdf7cfb4aa065c158e815930f",
-      "recordDigest": "3a2217ecfce8e424166a1efaaaea7807a8f1b278c816c04b11d169e9f995a0e2"
+      "lastModified": "2027-01-01T08:47:31.000Z",
+      "sourceDigest": "375e0ccb6755b35ad23d53c616f15182197b8f372030a7e779c27483957bd9b1",
+      "recordDigest": "3fb62f760b48df9baa0e1ddc8cdb94444f13d4a3ebc1ee0f942b15ab2512e84f"
     },
     "/docs/troubleshooting": {
       "lastModified": "2026-12-13T23:12:10.039Z",
@@ -8682,9 +8702,9 @@
       "recordDigest": "512b9ee9cc8608d847f6f57c4a5b3e4abec007e1f73cb52f9ac84a729d8c92b1"
     },
     "/docs/upgrading": {
-      "lastModified": "2027-01-01T05:54:37.000Z",
-      "sourceDigest": "1f0659294ab40087a24864f72af3af3c8d5f81d5ce9560ae489ea189c9bb3a8e",
-      "recordDigest": "a065a82ca6f28c56eae4fd58fefaa136ec41efba987f0618b44804293aa6acb4"
+      "lastModified": "2027-01-01T08:46:45.000Z",
+      "sourceDigest": "70bd5e9362cd635bb8b36e4bcb081f34012ced3a61992c39f38d1b875fa8cb8c",
+      "recordDigest": "c435d3e0cc28f99c812967d38ebc3bbc6d052d1e07618d7ee7eefbe8c58ac025"
     },
     "/docs/workspace": {
       "lastModified": "2026-10-08T23:13:19.000Z",
