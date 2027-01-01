@@ -1,0 +1,573 @@
+{
+  "recordedOn": "2026-12-31",
+  "versions": {
+    "@b4run/cli": "0.15.19",
+    "@neondatabase/serverless": "1.1.0",
+    "hono": "4.13.13",
+    "wrangler": "4.120.0",
+    "workerd": "1.20260801.1",
+    "postgres": "16.16"
+  },
+  "compatibilityDate": "2026-08-01",
+  "edits": {
+    "module": [
+      {
+        "from": "const migrated = new Set()",
+        "to": "const migrated = new Set()\nlet pool"
+      },
+      {
+        "from": "  const pool = createNeonPool(databaseUrl, selection.wsProxy)",
+        "to": "  pool ??= createNeonPool(databaseUrl, selection.wsProxy)"
+      },
+      {
+        "from": "try { await runAdmission.close() } finally { await pool.end() }",
+        "to": "await runAdmission.close()"
+      },
+      {
+        "from": "    void pool.end().catch(() => {})\n",
+        "to": ""
+      }
+    ],
+    "early": {
+      "stores": [
+        {
+          "from": "      permissionsStore: createPostgresPermissionsStore(naming),",
+          "to": "      pool,\n      permissionsStore: createPostgresPermissionsStore(naming),"
+        }
+      ],
+      "app": [
+        {
+          "from": "  return createRequestStores(env)",
+          "to": "  const stores = await createRequestStores(env)\n  pools.set(request, stores.pool)\n  return stores"
+        },
+        {
+          "from": "const requestStores = (request) => {",
+          "to": "const requestStores = async (request) => {"
+        },
+        {
+          "from": "const envByRequest = new WeakMap()",
+          "to": "const envByRequest = new WeakMap()\nconst pools = new WeakMap()"
+        },
+        {
+          "from": "  return handler.fetch(request)",
+          "to": "  const response = await handler.fetch(request)\n  await pools.get(request)?.end()\n  return response"
+        }
+      ]
+    }
+  },
+  "pools": {
+    "module": [
+      {
+        "says": "Hello from request one",
+        "status": 200,
+        "ms": 242,
+        "reply": "Hello, request one.",
+        "lastEvent": "RUN_FINISHED",
+        "modelCalls": 1,
+        "connectionsOpened": 5,
+        "connectionsHanded": 35,
+        "handedConnectionsOf": [1],
+        "errors": []
+      },
+      {
+        "says": "Hello from request two",
+        "status": 500,
+        "ms": 11,
+        "error": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+        "modelCalls": 0,
+        "connectionsOpened": 0,
+        "connectionsHanded": 1,
+        "handedConnectionsOf": [1],
+        "errors": [
+          "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native) Error",
+          "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native)",
+          "Uncaught Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/"
+        ]
+      },
+      {
+        "says": "Hello from request three",
+        "status": 500,
+        "ms": 11,
+        "error": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+        "modelCalls": 0,
+        "connectionsOpened": 0,
+        "connectionsHanded": 1,
+        "handedConnectionsOf": [1],
+        "errors": [
+          "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native) Error",
+          "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native)",
+          "Uncaught Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/"
+        ]
+      },
+      {
+        "says": "Hello from request four",
+        "status": 500,
+        "ms": 11,
+        "error": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+        "modelCalls": 0,
+        "connectionsOpened": 0,
+        "connectionsHanded": 1,
+        "handedConnectionsOf": [1],
+        "errors": [
+          "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native) Error",
+          "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native)",
+          "Uncaught Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/"
+        ]
+      }
+    ],
+    "request": [
+      {
+        "says": "Hello from request one",
+        "status": 200,
+        "ms": 232,
+        "reply": "Hello, request one.",
+        "lastEvent": "RUN_FINISHED",
+        "modelCalls": 1,
+        "connectionsOpened": 5,
+        "connectionsHanded": 35,
+        "handedConnectionsOf": [1],
+        "errors": []
+      },
+      {
+        "says": "Hello from request two",
+        "status": 200,
+        "ms": 129,
+        "reply": "Hello, request two.",
+        "lastEvent": "RUN_FINISHED",
+        "modelCalls": 1,
+        "connectionsOpened": 2,
+        "connectionsHanded": 30,
+        "handedConnectionsOf": [2],
+        "errors": []
+      },
+      {
+        "says": "Hello from request three",
+        "status": 200,
+        "ms": 174,
+        "reply": "Hello, request three.",
+        "lastEvent": "RUN_FINISHED",
+        "modelCalls": 1,
+        "connectionsOpened": 2,
+        "connectionsHanded": 30,
+        "handedConnectionsOf": [3],
+        "errors": []
+      },
+      {
+        "says": "Hello from request four",
+        "status": 200,
+        "ms": 145,
+        "reply": "Hello, request four.",
+        "lastEvent": "RUN_FINISHED",
+        "modelCalls": 1,
+        "connectionsOpened": 2,
+        "connectionsHanded": 30,
+        "handedConnectionsOf": [4],
+        "errors": []
+      }
+    ]
+  },
+  "moduleLater": [
+    {
+      "says": "Hello from request five",
+      "status": 200,
+      "ms": 129,
+      "reply": "Hello, request five.",
+      "lastEvent": "RUN_FINISHED",
+      "modelCalls": 1,
+      "connectionsOpened": 2,
+      "connectionsHanded": 30,
+      "handedConnectionsOf": [5],
+      "errors": []
+    },
+    {
+      "says": "Hello from request six",
+      "status": 500,
+      "ms": 10,
+      "error": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+      "modelCalls": 0,
+      "connectionsOpened": 0,
+      "connectionsHanded": 1,
+      "handedConnectionsOf": [5],
+      "errors": [
+        "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native) Error",
+        "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native)",
+        "Uncaught Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/"
+      ]
+    },
+    {
+      "says": "Hello from request seven",
+      "status": 500,
+      "ms": 10,
+      "error": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+      "modelCalls": 0,
+      "connectionsOpened": 0,
+      "connectionsHanded": 1,
+      "handedConnectionsOf": [5],
+      "errors": [
+        "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native) Error",
+        "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native)",
+        "Uncaught Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/"
+      ]
+    },
+    {
+      "says": "Hello from request eight",
+      "status": 200,
+      "ms": 204,
+      "reply": "Hello, request eight.",
+      "lastEvent": "RUN_FINISHED",
+      "modelCalls": 1,
+      "connectionsOpened": 2,
+      "connectionsHanded": 30,
+      "handedConnectionsOf": [8],
+      "errors": []
+    },
+    {
+      "says": "Hello from request nine",
+      "status": 500,
+      "ms": 8,
+      "error": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+      "modelCalls": 0,
+      "connectionsOpened": 0,
+      "connectionsHanded": 1,
+      "handedConnectionsOf": [8],
+      "errors": [
+        "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native) Error",
+        "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native)",
+        "Uncaught Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/"
+      ]
+    },
+    {
+      "says": "Hello from request ten",
+      "status": 500,
+      "ms": 7,
+      "error": "Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/",
+      "modelCalls": 0,
+      "connectionsOpened": 0,
+      "connectionsHanded": 1,
+      "handedConnectionsOf": [8],
+      "errors": [
+        "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native) Error",
+        "Uncaught Error: Cannot perform I/O on behalf of a different request. I/O objects (such as streams, request/response bodies, and others) created in the context of one request handler cannot be accessed from a different request's handler. This is a limitation of Cloudflare Workers which allows us to improve overall performance. (I/O type: Native)",
+        "Uncaught Error: The Workers runtime canceled this request because it detected that your Worker's code had hung and would never generate a response. Refer to: https://developers.cloudflare.com/workers/observability/errors/"
+      ]
+    }
+  ],
+  "stream": {
+    "says": "Answer slowly",
+    "status": 200,
+    "reply": "A pool has to outlive the answer that is still using it.",
+    "lastEvent": "RUN_FINISHED",
+    "errors": [],
+    "worker": [
+      {
+        "ms": 0,
+        "event": "pool used"
+      },
+      {
+        "ms": 2,
+        "event": "pool used"
+      },
+      {
+        "ms": 15,
+        "event": "pool used"
+      },
+      {
+        "ms": 16,
+        "event": "pool used"
+      },
+      {
+        "ms": 16,
+        "event": "pool used"
+      },
+      {
+        "ms": 17,
+        "event": "pool used"
+      },
+      {
+        "ms": 19,
+        "event": "pool used"
+      },
+      {
+        "ms": 19,
+        "event": "pool used"
+      },
+      {
+        "ms": 20,
+        "event": "pool used"
+      },
+      {
+        "ms": 22,
+        "event": "pool used"
+      },
+      {
+        "ms": 33,
+        "event": "pool used"
+      },
+      {
+        "ms": 35,
+        "event": "pool used"
+      },
+      {
+        "ms": 39,
+        "event": "pool used"
+      },
+      {
+        "ms": 42,
+        "event": "pool used"
+      },
+      {
+        "ms": 45,
+        "event": "run started"
+      },
+      {
+        "ms": 46,
+        "event": "pool used"
+      },
+      {
+        "ms": 48,
+        "event": "pool used"
+      },
+      {
+        "ms": 51,
+        "event": "pool used"
+      },
+      {
+        "ms": 57,
+        "event": "handler returned"
+      },
+      {
+        "ms": 57,
+        "event": "chunk sent",
+        "sent": ["RUN_STARTED"],
+        "text": ""
+      },
+      {
+        "ms": 71,
+        "event": "pool used"
+      },
+      {
+        "ms": 81,
+        "event": "pool used"
+      },
+      {
+        "ms": 88,
+        "event": "pool used"
+      },
+      {
+        "ms": 92,
+        "event": "pool used"
+      },
+      {
+        "ms": 96,
+        "event": "pool used"
+      },
+      {
+        "ms": 100,
+        "event": "pool used"
+      },
+      {
+        "ms": 104,
+        "event": "pool used"
+      },
+      {
+        "ms": 725,
+        "event": "chunk sent",
+        "sent": ["TEXT_MESSAGE_START"],
+        "text": ""
+      },
+      {
+        "ms": 725,
+        "event": "chunk sent",
+        "sent": ["TEXT_MESSAGE_CONTENT"],
+        "text": "A pool has to outliv"
+      },
+      {
+        "ms": 1023,
+        "event": "chunk sent",
+        "sent": ["TEXT_MESSAGE_CONTENT"],
+        "text": "e the answer that is"
+      },
+      {
+        "ms": 1324,
+        "event": "chunk sent",
+        "sent": ["TEXT_MESSAGE_CONTENT"],
+        "text": " still using it."
+      },
+      {
+        "ms": 1630,
+        "event": "chunk sent",
+        "sent": ["TEXT_MESSAGE_END"],
+        "text": ""
+      },
+      {
+        "ms": 1633,
+        "event": "pool used"
+      },
+      {
+        "ms": 1634,
+        "event": "pool used"
+      },
+      {
+        "ms": 1640,
+        "event": "pool used"
+      },
+      {
+        "ms": 1644,
+        "event": "pool used"
+      },
+      {
+        "ms": 1650,
+        "event": "pool used"
+      },
+      {
+        "ms": 1654,
+        "event": "pool used"
+      },
+      {
+        "ms": 1658,
+        "event": "pool used"
+      },
+      {
+        "ms": 1662,
+        "event": "pool used"
+      },
+      {
+        "ms": 1665,
+        "event": "pool used"
+      },
+      {
+        "ms": 1668,
+        "event": "pool used"
+      },
+      {
+        "ms": 1672,
+        "event": "pool used"
+      },
+      {
+        "ms": 1673,
+        "event": "chunk sent",
+        "sent": ["RUN_FINISHED"],
+        "text": ""
+      },
+      {
+        "ms": 1673,
+        "event": "run settled"
+      },
+      {
+        "ms": 1673,
+        "event": "body finished"
+      },
+      {
+        "ms": 1673,
+        "event": "pool closed"
+      }
+    ]
+  },
+  "early": {
+    "says": "Answer slowly",
+    "status": 200,
+    "reply": "",
+    "lastEvent": "RUN_STARTED",
+    "errors": [
+      "Uncaught Error: Cannot use a pool after calling end on the pool Error",
+      "Uncaught Error: Cannot use a pool after calling end on the pool Error",
+      "Uncaught Error: Cannot use a pool after calling end on the pool"
+    ],
+    "worker": [
+      {
+        "ms": 0,
+        "event": "pool used"
+      },
+      {
+        "ms": 2,
+        "event": "pool used"
+      },
+      {
+        "ms": 42,
+        "event": "pool used"
+      },
+      {
+        "ms": 43,
+        "event": "pool used"
+      },
+      {
+        "ms": 46,
+        "event": "pool used"
+      },
+      {
+        "ms": 47,
+        "event": "pool used"
+      },
+      {
+        "ms": 47,
+        "event": "pool used"
+      },
+      {
+        "ms": 50,
+        "event": "pool used"
+      },
+      {
+        "ms": 51,
+        "event": "pool used"
+      },
+      {
+        "ms": 51,
+        "event": "pool used"
+      },
+      {
+        "ms": 69,
+        "event": "pool used"
+      },
+      {
+        "ms": 72,
+        "event": "pool used"
+      },
+      {
+        "ms": 75,
+        "event": "pool used"
+      },
+      {
+        "ms": 80,
+        "event": "pool used"
+      },
+      {
+        "ms": 84,
+        "event": "run started"
+      },
+      {
+        "ms": 85,
+        "event": "pool used"
+      },
+      {
+        "ms": 89,
+        "event": "pool used"
+      },
+      {
+        "ms": 92,
+        "event": "pool used"
+      },
+      {
+        "ms": 98,
+        "event": "handler returned"
+      },
+      {
+        "ms": 98,
+        "event": "chunk sent",
+        "sent": ["RUN_STARTED"],
+        "text": ""
+      },
+      {
+        "ms": 98,
+        "event": "pool closed"
+      },
+      {
+        "ms": 117,
+        "event": "body finished"
+      },
+      {
+        "ms": 118,
+        "event": "run settled"
+      }
+    ]
+  }
+}

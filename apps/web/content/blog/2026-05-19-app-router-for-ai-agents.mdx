@@ -1,220 +1,171 @@
 ---
 title: The App Router for AI Agents
-description: Learn how B4.run uses file-system routes, typed tools, planning, skills and subagents to organize a LangGraph.js agent application.
+description: A route folder can start as one file. Add a tool, a plan, a skill or a subagent beside it, and the model gets it without a change to the entry file.
 date: 2026-05-19
 tags: [philosophy, typescript, agents]
 type: post
+kind: explainer
 author: brian
 cover: grid
+next:
+  label: Learn the route conventions
+  href: /docs/routes
 ---
 
-Learn how B4.run uses filesystem routes to organize a TypeScript agent application.
+An agent's route folder can start as one file. Add a tool, a plan, a skill or a subagent beside it, and the model's next run has it. You don't edit the entry file to register any of it.
 
-If you have used the Next.js App Router, you already know the value of a predictable file tree. You find a page, its layout and related code by following the route through the project.
+The idea comes from web work. In the [Next.js App Router](https://nextjs.org/docs/app/getting-started/project-structure), folders define the URL segments, and a file's name says what it's for. `page` exposes a route, `layout` holds the shared UI, and `loading` holds the skeleton. (That's from its docs, checked on December 31, 2026.) B4.run borrows the idea for an agent: the folder gives the route, and a file's name says what it's for.
 
-B4.run applies the same idea to agents. A route has an entry point, tools, state and optional features such as planning or delegation. Let's build up that structure with a customer support example.
+Let's grow one support agent from a single file to a full folder, and read the exact request its model gets at each step. The requests were recorded with **B4.run 0.15.19** and a scripted model.
 
-## Goals
+You don't need to have built an agent before. Here, an *agent* is a model that can ask your code to run functions. Those functions are its *tools*.
 
-By the end of this post, we'll know how to:
+## What does one file give you?
 
-1. Define an agent route with a dynamic parameter.
-2. Add a tool using a TypeScript function.
-3. Declare the route's state and locate its tests.
-4. Add planning, skills, and a research subagent.
+A route, a model and a prompt. This is the whole agent:
 
-You don't need any previous experience building agents. In this example, an **agent** is a model that can request calls to functions we provide. Those functions are its **tools**, and the runtime executes them on its behalf.
-
-## Start with the route
-
-Suppose we're building an assistant that helps customers check the status of an order. Each organization using the application is a tenant.
-
-Our route starts with one file:
-
-```text
-src/app/support/[tenant]/index.ts
-```
-
-The folder path gives us the route id `/support/[tenant]`. The square brackets declare the `tenant` parameter.
-
-Let's define the agent:
-
-```ts
-// src/app/support/[tenant]/index.ts
+```ts title="src/app/support/index.ts"
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
-  systemPrompt:
-    "You help customers of {tenant} check their orders. " +
-    "Use lookupOrder to check an order before answering about its status.",
+  model: "gpt-5.4-mini",
+  systemPrompt: "You help customers with their orders. Keep your answers short.",
 })
 ```
 
-First, we select a model. Next, we provide instructions through `systemPrompt`. The `{tenant}` placeholder fills in the current tenant value.
+The folder path gives the route its id, `/support`. This agent can talk about orders, but it has no tools, so it can't look one up.
 
-The prompt refers to a `lookupOrder` tool, which we still need to implement. A prompt can ask the model to use a tool, but the application supplies the code and enforces access to the data.
+The prompt doesn't name a tool, and it doesn't need to.
 
-## Add a route-local tool
+## What does the model get as the folder grows?
 
-Create a `tools/` folder beside `index.ts`:
+It gets one more tool at every step. From `plan.md` on, it gets a new section in its system prompt too. The figure opens on the full folder. Press **Start over** to begin with the one file.
 
-```ts
-// src/app/support/[tenant]/tools/lookupOrder.ts
-export const description = "Look up an order by id."
+<Figure
+  number={1}
+  width="wide"
+  caption="Each of the four additions gives the model one more tool, three of them add a prompt section too, and index.ts is the same file in all five steps."
+>
+  <FolderGrows />
+</Figure>
 
-export default async (
-  input: { readonly orderId: string },
-  ctx: { readonly signal: AbortSignal },
-) => {
-  const res = await fetch(`https://api.example.com/orders/${input.orderId}`, {
-    signal: ctx.signal,
-  })
+Each request is the one before it, plus what the new file added.
 
-  if (!res.ok) {
-    throw new Error(`Order lookup failed with status ${res.status}`)
-  }
+## What does a tool file add?
 
-  return (await res.json()) as { readonly status: string }
-}
+One tool, and nothing in the prompt. Here's the file:
+
+```ts title="src/app/support/tools/lookupOrder.ts"
+const orders = new Map([
+  ["1042", { status: "delivered", deliveredOn: "2026-12-02" }],
+  ["1043", { status: "in transit", deliveredOn: null }],
+])
+
+/** Look up an order's status by its id. */
+export default async (input: { readonly orderId: string }) =>
+  orders.get(input.orderId) ?? { status: "not found", deliveredOn: null }
 ```
 
-The service URL is a placeholder. Replace it with your order service and enforce authentication and tenant ownership there. A route parameter is just data the caller sent, so it can't prove who the caller is.
+The file name became the tool's name, and the comment became its description. The model reads that description to decide when to call the tool, so I'd put the "when" there and keep it out of `systemPrompt`.
 
-A few things to note about the function:
+The input's type became the schema the model sees. [Why we built B4.run](/blog/why-we-built-b4) follows that one file all the way through.
 
-1. `description` tells the model what the tool does.
-2. `input.orderId` is the argument supplied for the requested call. B4.run derives the model-facing input schema from this TypeScript type.
-3. `ctx` is runtime-provided context. Its `signal` lets the HTTP request observe cancellation.
-4. We check the HTTP status before returning a result.
-5. The returned object becomes the tool result available to the model.
+## What do a plan and a skill add?
 
-Of course, the `as` expression only tells TypeScript what to expect. Nothing checks the JSON at runtime, so a production tool should validate any response it can't trust.
+The first of each adds a tool *and* a prompt section. Both files are Markdown, and the tools that go with them are built in.
 
-When a customer asks about an order, the agent requests `lookupOrder` with an order id. The runtime calls the function and sends the result back to the model, which explains the status to the customer.
+The plan is a checklist:
 
-## Declare state
-
-State is the data carried through a route's execution. We can declare application fields in a `state.ts` file:
-
-```ts
-// src/app/support/[tenant]/state.ts
-import { z } from "zod"
-
-export default z.object({
-  tenant: z.string(),
-  orderId: z.string().optional(),
-})
+```md title="src/app/support/plan.md"
+- [ ] Look up the order
+- [ ] Check which policy applies
+- [ ] Write the reply
 ```
 
-Here we use Zod to declare a required `tenant` string and an optional `orderId` string. B4.run accepts Standard Schema-compatible declarations and generates route state types from this file and the route path.
+Its items go straight into the prompt, and the model gets `writeTodos` to update them. When it calls that tool, the next request carries the new list. Your `plan.md` stays as you wrote it.
 
-Why declare the shape? Other code can use the generated types instead of repeating the interface. If we change the state, TypeScript points us to the code that depends on it.
+A skill is a set of instructions the model can load when it needs them:
 
-The tool input and route state serve different purposes. The tool input describes one function call. The route state describes data available during the route's execution. Adding `orderId` to state won't trigger an order lookup by itself.
+```md title="src/app/support/skills/refund-policy/SKILL.md"
+---
+description: Use for refunds, exchanges and damaged items.
+---
 
-## Keep tests with the route
-
-A route scenario test can live at:
-
-```text
-src/app/support/[tenant]/run.test.ts
+1. Check the delivery date.
+2. Ask for a photo if the item arrived damaged.
+3. Never promise an amount. Say that a person will confirm it.
 ```
 
-For our support route, useful scenarios include an existing order, a missing order and an order-service failure.
+Only the name and the description go into the prompt. The three steps stay out until the model calls `readSkill`, so a long policy stays out of the prompt until it's needed. A second skill adds only its own line to the list.
 
-Model responses vary between calls. The testing tools support fixture-backed runs, where recorded or scripted model responses let us repeat a scenario without a live model call. The [Testing agents guide](/docs/testing-agents) explains how to test tool calls and final responses. Keeping the test near the route makes it easy to update both when the behavior changes.
+## What does a subagent get?
 
-## Plan a longer request
+Its own request, built from its own folder. A subagent is another agent the first one can hand work to, and it's a route folder too:
 
-Checking one order may take one tool call. Investigating several orders and preparing a summary takes more steps.
-
-A `plan.md` file can provide an initial checklist:
-
-```md
-- [ ] Review the customer request
-- [ ] Check order history
-- [ ] Write a concise response
-```
-
-B4.run gives the agent a `writeTodos` tool to update the list, a `todos` state channel to retain it, and `plan_update` events that a client can display.
-
-The checklist organizes the work and shows progress. The model can still skip or botch a step, so we still need tools, tests and application rules to check the result.
-
-## Add detailed instructions with a skill
-
-A skill is a Markdown file containing instructions the agent can load when needed. For example:
-
-```text
-src/app/support/[tenant]/skills/refund-policy/SKILL.md
-```
-
-B4.run tells the agent which skills are available and exposes `readSkill({ name })`. The agent loads the refund instructions when a customer asks about a refund, so the whole policy doesn't ride along in every prompt.
-
-A skill explains a procedure. If a refund requires authorization, enforce that in the application and its approval rules.
-
-## Delegate research to a subagent
-
-A subagent is another agent that handles a specific piece of work. Our support agent might ask a research specialist to find the relevant policy before writing an answer.
-
-Place the specialist under `subagents/`:
-
-```ts
-// src/app/support/[tenant]/subagents/research/index.ts
+```ts title="src/app/support/subagents/research/index.ts"
 import { agent } from "@b4run/sdk"
 
 export default agent({
-  model: "gpt-5-mini",
-  description: "Find policy documentation relevant to a support request.",
-  systemPrompt: "Research the request and return concise findings with sources.",
+  model: "gpt-5.4-mini",
+  description: "Finds the policy text that applies to a question.",
+  systemPrompt: "Search the policy documents. Reply with the rule and its source.",
 })
 ```
 
-The `description` helps the parent decide when to delegate. The `systemPrompt` instructs the child during its own run. To let it read documents, we add a document-search tool under `subagents/research/tools/`.
+It has one tool of its own, in `subagents/research/tools/searchDocs.ts`. The parent gets a `task` tool, and a prompt section that lists `research` with its description.
 
-The parent gets a `task({ subagent, input })` tool for calling its children. It can request work from `research` and use the findings in its response.
+In this run the script had the parent call `task`. These are the first requests each model got.
 
-Each child has its own tool configuration and doesn't inherit the parent's route-local tools. To restrict delegation, use the parent's `delegation` policy. The [Subagents guide](/docs/subagents) explains the defaults and named rules.
+<Figure
+  number={2}
+  width="wide"
+  caption="The research child starts from its own prompt, its own tool and the task its parent wrote, and it gets neither the customer's message nor the parent's tools."
+>
+  <RequestPair />
+</Figure>
 
-## Review the application structure
+So the task has to say everything the child needs. If the order number matters, the parent's model has to write it in.
 
-With these additions, our route looks like this:
+It works the same way going back. The parent gets the child's final reply as a tool result, and not the search behind it.
 
-```text
-src/
-  app/
-    support/
-      [tenant]/
-        index.ts
-        state.ts
-        plan.md
-        run.test.ts
-        tools/
-          lookupOrder.ts
-        skills/
-          refund-policy/
-            SKILL.md
-        subagents/
-          research/
-            index.ts
-            tools/
-              searchDocs.ts
+## How do I see what my own route sends?
+
+Print it from an [agent test](/docs/testing-agents#first-test). With a harness `h` open on `/support#agent`, the run keeps the system prompt the model was sent:
+
+```ts title="test/agent.test.ts"
+const run = await h.run({
+  input: "Where is order 1042?",
+  fixtures: script().user("order 1042").replies("Let me check."),
+})
+console.log(run.systemPrompt)
 ```
 
-We can follow a customer request through the files: the parent receives it, a tool retrieves order data and a specialist researches a policy. State, instructions and tests sit beside the behavior they describe.
+No live model is involved, so you can do this each time you add a file.
 
-The route convention also supports other entry types. Export a `workflow` for a deterministic async function, a `graph` for a LangGraph graph or a `chain` for a LangChain runnable. Each `index.ts` declares one entry shape, so you can pick the execution model and keep the same project layout.
+## What still needs care
+
+**A subagent's built-in tools need a line in its entry.** Here, adding a file isn't enough. A `plan.md` or a skill in the child's folder adds its prompt section. The tool it talks about is held back until you allow it in the child's `index.ts`:
+
+```ts
+tools: { allow: ["writeTodos", "readSkill"] },
+```
+
+**Shared tools reach everyone.** A tool in `src/tools/` goes to the parent *and* the child. The [tools guide](/docs/tools#scoping-a-routes-tools) shows how to deny one.
+
+**The prompt grows with the folder.** Ours went from 62 characters to 902, and all of it goes with every request the parent makes. Add a file when the agent needs it.
+
+**A prompt isn't a rule.** The model can skip a step in the plan, or never load the skill. If a refund needs a person's approval, [put that check in your app](/docs/permissions#per-tool-approval).
+
+**A tool answers whoever calls it.** `lookupOrder` returns any order to anyone. In a real app, check that the order belongs to the [signed-in caller](/docs/access-control#authentication).
+
+**Prompts are sent as written.** A folder named `[tenant]` gives the route a [parameter](/docs/routes#pathname-rules), but a `{tenant}` in `systemPrompt` isn't filled in. An earlier version of this post said it was.
 
 ## Conclusion
 
-In conclusion, the App Router idea gives an agent application a structure we can navigate with plain TypeScript files and folders. We started with one agent, added a tool, then gave state, tests, planning and delegation a place to live.
+Start with one file. When the agent needs something more, add the file for it, and a new run has it.
 
-Start with only the pieces your application needs. To create a small project with the basic template:
+The folder has room for more than we used. It can also hold [state](/docs/state) and [scenario tests](/docs/testing). If you'd rather write the steps yourself, `index.ts` can export a [workflow, graph or chain](/docs/routes).
 
-```bash
-npm create b4-app@latest my-agents -- --template basic
-cd my-agents
-npm install
-```
+Next, read [why we built B4.run](/blog/why-we-built-b4) for what happens inside one tool file, or [start with an agent test](/blog/b4-0-4-release) to check a route like this one without a live model. To build it yourself, begin with [Getting Started](/docs/getting-started).
 
-Use Node.js 24 or later, set your provider key as the generated environment instructions describe, and run `npm run dev`. The [Getting Started guide](/docs/getting-started) covers the first run, and the [Routes guide](/docs/routes) explains the complete route conventions.
+If you add a file and the model gets something you didn't expect, [open an issue](https://github.com/cacheplane/b4run/issues) and tell me which file it was.
