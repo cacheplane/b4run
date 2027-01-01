@@ -36,12 +36,20 @@ const guardedFetch = forwardIdentity({
   },
 })
 
+/** Ties CopilotKit's in-memory copy of each run to the visitor who made it. */
+function identifyVisitor() {
+  const visitorId = visitorContext.getStore()?.visitorId
+  if (visitorId === undefined) throw new Error("No visitor for this CopilotKit request")
+  return { id: visitorId, name: visitorId }
+}
+
 /** The compliance route answers in markdown, so no response schema is sent. */
 const agent = new B4HttpAgent({ url: agUiUrl, fetch: guardedFetch })
 
 const handler = createCopilotRuntimeHandler({
   runtime: new CopilotRuntime({
     agents: { default: agent },
+    identifyUser: identifyVisitor,
     // Restores a thread on `connect` by replaying the server's stored events.
     // CopilotKit's own runner class is passed in, so `@b4run/ag-ui` never has to
     // resolve `@copilotkit/runtime` itself.

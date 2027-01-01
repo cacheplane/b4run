@@ -42,6 +42,18 @@ const guardedFetch = forwardIdentity({
 })
 
 /**
+ * CopilotKit's runner also keeps its own in-memory copy of each run, and its
+ * thread, run and stop routes serve that copy without asking B4.run. This ties
+ * each copy to the visitor who made it. Without it every visitor is the same
+ * anonymous caller, and anyone who knows a thread id can read or stop it.
+ */
+function identifyVisitor() {
+  const visitorId = visitorContext.getStore()?.visitorId
+  if (visitorId === undefined) throw new Error("No visitor for this CopilotKit request")
+  return { id: visitorId, name: visitorId }
+}
+
+/**
  * Every run asks for the planning brief kit's JSON Schema (`app/brief/kit.ts`):
  * B4.run binds it on the route's model as structured output, so the final
  * answer is `{ "ui": [...] }` that the chat and the Brief tab render as
@@ -56,6 +68,7 @@ const agent = new B4HttpAgent({
 const handler = createCopilotRuntimeHandler({
   runtime: new CopilotRuntime({
     agents: { default: agent },
+    identifyUser: identifyVisitor,
     // Restores a thread on `connect` by replaying the server's stored events.
     // CopilotKit's own runner class is passed in, so `@b4run/ag-ui` never has to
     // resolve `@copilotkit/runtime` itself.
