@@ -52,9 +52,9 @@
       "recordDigest": "865d1dd8d9c678e300f09cda92651d802decae6dbd007bb7d8649fddee6a69d2"
     },
     "/docs/ag-ui": {
-      "lastModified": "2027-01-01T23:59:20.000Z",
-      "sourceDigest": "ea280ebe918aafa766e4d10295a684f56dc7f97042c55fb022fdee21603d2508",
-      "recordDigest": "0e5d2b0e4edf9bb9195535f0ea74f84310db3872f085cb803995a69a7f6ab2dd"
+      "lastModified": "2027-01-02T00:40:22.000Z",
+      "sourceDigest": "6fa8506ddc74e903e6070561a36edb089828795b0bc8cc2eed995ca2c32a59a2",
+      "recordDigest": "5e122d5debfe7a5549ed95f0155a3175ace96306f2e708ab4e3fa634c176e477"
     },
     "/docs/agents": {
       "lastModified": "2027-01-01T05:54:37.000Z",
@@ -8537,9 +8537,9 @@
       "recordDigest": "2e30d06fb02763d64d5283dc1c330c4d0f1deac40fc9ae14028d4c4267551fb7"
     },
     "/docs/middleware": {
-      "lastModified": "2027-01-01T23:49:29.000Z",
-      "sourceDigest": "1bea476ac1d74ec9e6e7750aefa05dc42e54af761cf0043bc67ed5b454f8532f",
-      "recordDigest": "591158b81061debd5efec0cf16c55e5cdc1482748abca7074d691b87eceeb628"
+      "lastModified": "2027-01-02T00:40:22.000Z",
+      "sourceDigest": "28ee935a0d812b720e1617ee0ad1412dac1d1d1d25abb55e83bb1a0a4beac8c9",
+      "recordDigest": "32613fb8dcda4e2d0727b7708e07b8c2db6d38c6d48ec76d922c3dd203201ae8"
     },
     "/docs/migrating-from-langgraph": {
       "lastModified": "2027-01-01T06:59:08.000Z",
@@ -8707,9 +8707,9 @@
       "recordDigest": "512b9ee9cc8608d847f6f57c4a5b3e4abec007e1f73cb52f9ac84a729d8c92b1"
     },
     "/docs/upgrading": {
-      "lastModified": "2027-01-01T23:59:20.000Z",
-      "sourceDigest": "a6138b2f085156c89ba55cda1155ce0950b27c503beabcccc0f93670927dfb71",
-      "recordDigest": "5aca9e1ed914aab23260635161abb14e3ee6e0d4ef40eda0cc3ce7ba2fd43d52"
+      "lastModified": "2027-01-02T00:40:22.000Z",
+      "sourceDigest": "59cb5aee31ed10416d067127af27ae5a825874089f0bb4f00ddceb44e84ffef7",
+      "recordDigest": "4c10718e26ca051900abae463cb16d1470a4bea3feafe1d1f43a0ba9aa2b6982"
     },
     "/docs/workspace": {
       "lastModified": "2026-10-08T23:13:19.000Z",
