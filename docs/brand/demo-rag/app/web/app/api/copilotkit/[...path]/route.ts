@@ -6,7 +6,7 @@ import {
   InMemoryAgentRunner,
 } from "@copilotkit/runtime/v2"
 import { guardRequest } from "../../../lib/guarded-request"
-import { guardConfigFromEnv, upstreamHeaders } from "../../../lib/proxy-guard"
+import { copilotKitUserId, guardConfigFromEnv, upstreamHeaders } from "../../../lib/proxy-guard"
 import { visitorContext } from "../../../lib/visitor-context"
 
 export const runtime = "nodejs"
@@ -36,12 +36,24 @@ const guardedFetch = forwardIdentity({
   },
 })
 
+/**
+ * Ties CopilotKit's in-memory copy of each run to the visitor who made it.
+ * CopilotKit's thread list shows this id to the page, so it is never the cookie's.
+ */
+function identifyVisitor() {
+  const visitorId = visitorContext.getStore()?.visitorId
+  if (visitorId === undefined) throw new Error("No visitor for this CopilotKit request")
+  const id = copilotKitUserId({ internalToken: guardConfigFromEnv().internalToken, visitorId })
+  return { id, name: id }
+}
+
 /** The compliance route answers in markdown, so no response schema is sent. */
 const agent = new B4HttpAgent({ url: agUiUrl, fetch: guardedFetch })
 
 const handler = createCopilotRuntimeHandler({
   runtime: new CopilotRuntime({
     agents: { default: agent },
+    identifyUser: identifyVisitor,
     // Restores a thread on `connect` by replaying the server's stored events.
     // CopilotKit's own runner class is passed in, so `@b4run/ag-ui` never has to
     // resolve `@copilotkit/runtime` itself.

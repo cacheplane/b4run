@@ -15,9 +15,9 @@ describe("navlog web template dependency alignment", () => {
     const manifest = JSON.parse(readFileSync(manifestPath, "utf8")) as WebManifest
 
     expect(manifest.dependencies).toMatchObject({
-      "@ag-ui/client": "1.0.2",
-      "@copilotkit/react-core": "1.84.1",
-      "@copilotkit/runtime": "1.84.1",
+      "@ag-ui/client": "1.0.5",
+      "@copilotkit/react-core": "1.93.2",
+      "@copilotkit/runtime": "1.93.2",
     })
   })
 })

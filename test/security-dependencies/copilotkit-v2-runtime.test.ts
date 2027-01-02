@@ -308,7 +308,7 @@ describe.each(routeCases)(
 
       expect(info.status).toBe(200)
       expect(await info.json()).toMatchObject({
-        version: "1.84.1",
+        version: "1.93.2",
         mode: "sse",
         agents: { default: { name: "default", capabilities: capabilitiesDocument } },
       })
