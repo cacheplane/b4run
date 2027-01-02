@@ -1,5 +1,29 @@
 # @b4run/testing
 
+## 0.15.21
+
+### Patch Changes
+
+- f18a394: Warn when `checkpointer` or `threadsStore` is set without `runtimeStorage`. `b4 dev`, `b4 start`, the built `server.mjs` and `b4 check` now name the setting, show the local SQLite file where the server saves new threads, and point to `runtimeStorage`. It is only a warning: apps keep starting, and `b4 run` does not print it. To keep threads on local disk without the warning, set `runtimeStorage` to `sqliteRuntimeStorage(appRoot)`. The in-process test harness does not print it.
+- Updated dependencies [b737dcc]
+- Updated dependencies [1bad7b4]
+- Updated dependencies [f18a394]
+- Updated dependencies [b737dcc]
+- Updated dependencies [1bad7b4]
+- Updated dependencies [f18a394]
+- Updated dependencies [f18a394]
+- Updated dependencies [f18a394]
+- Updated dependencies [1bad7b4]
+- Updated dependencies [b737dcc]
+- Updated dependencies [f18a394]
+- Updated dependencies [f18a394]
+- Updated dependencies [f18a394]
+  - @b4run/cli@0.15.21
+  - @b4run/sdk@0.15.21
+  - @b4run/core@0.15.21
+  - @b4run/memory@0.15.21
+  - @b4run/workspace@0.15.21
+
 ## 0.15.20
 
 ### Patch Changes

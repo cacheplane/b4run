@@ -1,5 +1,16 @@
 # @b4run/workspace
 
+## 0.15.21
+
+### Patch Changes
+
+- Updated dependencies [b737dcc]
+- Updated dependencies [1bad7b4]
+- Updated dependencies [f18a394]
+- Updated dependencies [b737dcc]
+- Updated dependencies [f18a394]
+  - @b4run/sdk@0.15.21
+
 ## 0.15.20
 
 ### Patch Changes

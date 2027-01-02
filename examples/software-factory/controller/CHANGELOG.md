@@ -1,5 +1,26 @@
 # @b4-example/software-factory-controller
 
+## 0.0.30
+
+### Patch Changes
+
+- Updated dependencies [b737dcc]
+- Updated dependencies [1bad7b4]
+- Updated dependencies [f18a394]
+- Updated dependencies [b737dcc]
+- Updated dependencies [1bad7b4]
+- Updated dependencies [f18a394]
+- Updated dependencies [f18a394]
+- Updated dependencies [f18a394]
+- Updated dependencies [1bad7b4]
+- Updated dependencies [f18a394]
+- Updated dependencies [f18a394]
+- Updated dependencies [f18a394]
+  - @b4run/cli@0.15.21
+  - @b4run/sdk@0.15.21
+  - @b4run/sandbox@0.15.21
+  - @b4run/workspace@0.15.21
+
 ## 0.0.29
 
 ### Patch Changes

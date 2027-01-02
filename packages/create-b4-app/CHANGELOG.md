@@ -1,5 +1,13 @@
 # create-b4-app
 
+## 0.15.21
+
+### Patch Changes
+
+- Updated dependencies [1bad7b4]
+- Updated dependencies [f18a394]
+  - @b4run/devkit@0.15.21
+
 ## 0.15.20
 
 ### Patch Changes

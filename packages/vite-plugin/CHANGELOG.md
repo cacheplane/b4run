@@ -1,5 +1,14 @@
 # @b4run/vite-plugin
 
+## 0.15.21
+
+### Patch Changes
+
+- Updated dependencies [f18a394]
+- Updated dependencies [b737dcc]
+- Updated dependencies [f18a394]
+  - @b4run/core@0.15.21
+
 ## 0.15.20
 
 ### Patch Changes

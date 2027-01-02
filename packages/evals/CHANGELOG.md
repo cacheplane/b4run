@@ -1,5 +1,12 @@
 # @b4run/evals
 
+## 0.15.21
+
+### Patch Changes
+
+- Updated dependencies [f18a394]
+  - @b4run/testing@0.15.21
+
 ## 0.15.20
 
 ### Patch Changes

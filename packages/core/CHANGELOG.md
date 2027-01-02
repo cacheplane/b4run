@@ -1,5 +1,28 @@
 # @b4run/core
 
+## 0.15.21
+
+### Patch Changes
+
+- f18a394: Stop telling an agent to call built-in tools it doesn't have. Built-in prompt text, tool descriptions and offloaded-result previews now depend on the agent's own tools, for subagents and for any route that denies a tool. By default a subagent sees its plan as read-only, isn't told about skills it can't load, and is told when the rest of a long result isn't available to it. Add the tool to `tools.allow` in the subagent to get the full behavior back. `b4 check` now warns about `skills/` without `readSkill`, `plan.md` without `writeTodos`, and offloaded results without `readFile`.
+- b737dcc: Read a tool field's JSDoc comment when it shares a line with the opening `{` or with another field, as in `{ /** The person's full name */ fullName: string }`. Typegen dropped these, so `tools.json` had no description for the field and the model never saw it. The comment still has to come before the field.
+- f18a394: Route params now reach your code on a server. Call a dynamic route with its segments filled in, such as `/support/acme#agent` for `/support/[tenant]#agent`, over the Agent Protocol or AG-UI. Tools, constraints, delegation rules and middleware then see `params.tenant` as `"acme"`, including after an approval or a restart. The values come only from that address, never from the request body. The bracketed id still works and carries no params; the server logs a warning the first time a route is called that way. `b4 run --url` calls the filled-in address when the input has the values. `B4ToolContext` and the middleware `after` hook now include `params`.
+
+  On a host without a durable runtime, an AG-UI turn on an existing thread now also needs middleware to admit the caller to every route that wrote to the thread. It returns 404 otherwise, as the durable runtime does.
+
+  `b4 check`, `b4 dev` and `b4 build` now reject a route folder whose param name the run config already uses, such as `[thread_id]` or `[checkpoint_id]` (`B4_E1011`).
+
+- Updated dependencies [b737dcc]
+- Updated dependencies [1bad7b4]
+- Updated dependencies [f18a394]
+- Updated dependencies [b737dcc]
+- Updated dependencies [f18a394]
+- Updated dependencies [f18a394]
+  - @b4run/sdk@0.15.21
+  - @b4run/sqlite-storage@0.15.21
+  - @b4run/permissions@0.15.21
+  - @b4run/workspace@0.15.21
+
 ## 0.15.20
 
 ### Patch Changes

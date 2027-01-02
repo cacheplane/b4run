@@ -1,5 +1,31 @@
 # @b4run/ag-ui
 
+## 0.15.21
+
+### Patch Changes
+
+- b737dcc: Shutdown no longer waits without limit for a route that ignores its abort signal. Five seconds after the 30 second shutdown limit cuts a run off, the runtime stops waiting for its route, records the run as `server_shutdown`, logs the thread, run and route, and refuses anything the route still writes to the thread. The generated `server.mjs` then exits even if such code is still running. Rebuild with `b4 build` to get that exit.
+
+  A thrown value that can't be read, such as an error with a throwing `code` or `message` getter or a revoked Proxy, now ends its run like any other failure. Before, such a run could end as `execution_lost`, and an AG-UI response on the Hono and Vercel targets broke off without a `RUN_ERROR`.
+
+- 1bad7b4: Support CopilotKit 1.82.0 to 1.93.2, which includes the upstream security fixes released up to 1.93.2.
+
+  - From 1.82.0, CopilotKit adds a private `__copilotkitRequestId` to every run's `forwardedProps`, and a B4.run route refused the run with `422` `forwarded_props_not_allowed`. `B4HttpAgent` now leaves that key out.
+  - From 1.83.0, a chat reloaded in the middle of a run could restore its history and then stop updating, because the runner from `createB4AgentRunner` did not pass the run's owner when it checked for a live run. It does now.
+  - From 1.90.1, a chat reloaded while a resumed run was still going could lose its earlier messages. The runner now leaves out CopilotKit's own copy of the messages, so the history B4.run restored stays.
+
+  **If your app has users, pass `identifyUser` to `CopilotRuntime`** and return an id for the signed-in user. CopilotKit's thread list shows that id to the page, so never return a session token or cookie value. CopilotKit's runner keeps its own copy of recent runs, and without `identifyUser` every caller counts as the same anonymous user, so those copies aren't kept apart. This needs CopilotKit 1.83.0 or later. The navlog app from `create-b4-app` now does this; add it to an app you already created.
+
+  The navlog app pins `@copilotkit/react-core` and `@copilotkit/runtime` 1.93.2. `@b4run/ag-ui` and `@b4run/cli` move to AG-UI 1.0.5. The optional peer ranges are unchanged.
+
+- f18a394: Send the comment on a tool's input field to the model, on every provider. A call whose input fails the tool's schema now finishes as failed, with the error the model read, instead of staying open on the AG-UI stream. After an Agent Protocol Run, a rejected call and a tool that threw are marked failed in the stream, the thread's activity and the AG-UI snapshot. When one call waits for approval, AG-UI sends the results of the calls beside it right away. A restored thread shows a client tool under the client's own name.
+- Updated dependencies [b737dcc]
+- Updated dependencies [1bad7b4]
+- Updated dependencies [f18a394]
+- Updated dependencies [b737dcc]
+- Updated dependencies [f18a394]
+  - @b4run/sdk@0.15.21
+
 ## 0.15.20
 
 ### Patch Changes
