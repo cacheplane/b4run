@@ -63,8 +63,9 @@ carries the underlying error's message. `error.details.error` is now always
 
 Action required if your app has users and a CopilotKit runtime route. CopilotKit's
 runner keeps its own copy of recent runs, and its routes serve that copy without
-asking B4.run. Until your app makes this change, anyone who knows a thread id can
-read that copy. Upgrading the packages alone doesn't change that.
+asking B4.run. Until your app makes this change, every caller counts as the same
+anonymous user, so those copies aren't kept apart between your users. Upgrading the
+packages alone doesn't change that.
 
 Upgrade to CopilotKit 1.83.0 or later and [pass `identifyUser` to
 `CopilotRuntime`](/docs/ag-ui#restoring-a-conversation-after-a-reload), returning

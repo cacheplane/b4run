@@ -536,7 +536,8 @@ A few things to note:
   same way and dev must not diverge from it.
 
 `b4 check` fails with the same code when the file doesn't parse. `b4 build`
-doesn't need to import the file, so on most targets it only warns.
+imports the file only to check this list, so on most targets a file that doesn't
+parse is a warning there.
 
 In `b4 dev` the failure is printed and the watcher restarts the child once you
 fix the file. In `b4 start`, a container, or a built `server.mjs`, the process

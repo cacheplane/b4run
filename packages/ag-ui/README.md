@@ -143,7 +143,8 @@ joining a live run.
 CopilotKit's runner also keeps recent runs in memory, and CopilotKit's own
 thread, run and stop routes serve them without asking B4.run. In an app with
 users, pass `identifyUser` to `CopilotRuntime` (1.83.0 or later) and return the
-caller's id. Without it, anyone who knows a thread id can read that copy.
+caller's id. Without it, every caller counts as the same anonymous user, so
+those copies aren't kept apart.
 CopilotKit's thread list shows the id to the page, so never return a session
 token or cookie value.
 

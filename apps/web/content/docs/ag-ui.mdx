@@ -563,7 +563,7 @@ The runner takes identity headers from your server-side `fetch` and never forwar
 An app with more than one user needs both halves of this identity. They protect two different copies of a conversation:
 
 - **B4.run's history.** B4.run decides who can read a thread, from the identity your `forwardIdentity` fetch sends and the server's own auth and middleware. `identifyUser` plays no part in it.
-- **CopilotKit's copy.** CopilotKit's runner also keeps recent runs in memory. Its own routes read a thread's messages, stop a run or start one without asking B4.run. Return the signed-in user's id from `identifyUser`, and each user reaches only their own copies. Leave it out, and every caller counts as the same anonymous user, so anyone who knows a thread id can read that copy.
+- **CopilotKit's copy.** CopilotKit's runner also keeps recent runs in memory. Its own routes read a thread's messages, stop a run or start one without asking B4.run. Return the signed-in user's id from `identifyUser`, and each user reaches only their own copies. Leave it out, and every caller counts as the same anonymous user, so those copies aren't kept apart.
 
 CopilotKit's thread list returns that id to the page as `createdById`. Return an id that is safe to show, never a session token or cookie value. If a secret is all you have, return an HMAC of it, as the Navlog example does.
 
@@ -718,7 +718,7 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 | an observed cooperative Stop, or a server shutdown during the run | terminal `RUN_FINISHED` with `outcome.type: "cancelled"` |
 | upstream error | terminal `RUN_ERROR` with the error's own message, and its `code` when that is a string |
 
-B4.run's own `/agui` endpoint doesn't send that last row's message: it sends `Run execution failed` with no `code`, and [logs the cause](/docs/retry#what-the-client-sees). If you call `toAguiEvents` yourself, do the same before you send the event to a client.
+B4.run's own `/agui` endpoint doesn't send that last row's message for an error the app didn't choose: it sends `Run execution failed` with no `code`, and [logs the cause](/docs/retry#what-the-client-sees). If you call `toAguiEvents` yourself, do the same before you send the event to a client.
 
 ### Tool calls and their message
 

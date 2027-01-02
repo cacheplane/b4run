@@ -45,7 +45,7 @@ const guardedFetch = forwardIdentity({
  * CopilotKit's runner also keeps its own in-memory copy of each run, and its
  * thread, run and stop routes serve that copy without asking B4.run. This ties
  * each copy to the visitor who made it. Without it every visitor is the same
- * anonymous caller, and anyone who knows a thread id can read or stop it.
+ * anonymous caller, so the copies aren't kept apart.
  * CopilotKit's thread list shows this id to the page, so it is never the cookie's.
  */
 function identifyVisitor() {

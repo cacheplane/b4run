@@ -853,11 +853,13 @@ describe("b4 dev lifecycle", () => {
       "b4.config.ts": "export default {};\n",
       "package.json": '{"type":"module"}\n',
       "src/app/support/[tenant]/index.ts": `
-        import { writeFile } from "node:fs/promises";
+        import { writeFileSync } from "node:fs";
 
+        // Blocks the event loop. A route that only never settles is abandoned by the
+        // child's own shutdown limit, so the child exits by itself and is never killed.
         export const graph = async () => {
-          await writeFile(${JSON.stringify(markerPath)}, "started", "utf8")
-          await new Promise(() => {})
+          writeFileSync(${JSON.stringify(markerPath)}, "started", "utf8")
+          for (;;) {}
         };
       `,
     })
