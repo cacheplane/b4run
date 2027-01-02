@@ -1,3 +1,5 @@
+import { spawn } from "node:child_process"
+import { once } from "node:events"
 import { existsSync } from "node:fs"
 import { mkdir, mkdtemp, readFile, rm, symlink, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
@@ -515,5 +517,93 @@ describe("b4 check — build targets", () => {
 
     expect(error).toMatchObject({ code: "B4_E1005" })
     expect(String(error)).toMatch(/"vercel".*sandbox.*`sandbox`/is)
+  })
+})
+
+describe("b4 build — middleware after.routes", () => {
+  const app = (target: string, middleware: string) =>
+    createFixtureApp({
+      "b4.config.ts": `export default { build: { targets: [${JSON.stringify(target)}] } };\n`,
+      "src/app/(public)/hello/[tenant]/index.ts":
+        "export async function workflow() { return { ok: true } }\n",
+      "src/middleware.ts": middleware,
+    })
+  const after = (routes: string) =>
+    `export default { handle: () => ({ action: "continue" }), after: { routes: ${routes}, run() {} } }\n`
+  const targets = ["node", "langsmith", "hono", "vercel"]
+
+  test.each(targets)(
+    "%s: a misspelled route fails the build before it writes anything",
+    {
+      timeout: 60_000,
+    },
+    async (target) => {
+      const appRoot = await app(target, after('["/helo/[tenant]"]'))
+      await expect(runBuild(appRoot)).rejects.toMatchObject({
+        code: "B4_E1012",
+        message: expect.stringContaining("Registered routes: /hello/[tenant]"),
+      })
+      expect(existsSync(join(appRoot, ".b4"))).toBe(false)
+      expect(existsSync(join(appRoot, ".vercel"))).toBe(false)
+    },
+  )
+
+  test.each(targets)("%s: a list that matches builds", { timeout: 60_000 }, async (target) => {
+    const { stderr } = await runBuild(await app(target, after('["/hello/[tenant]"]')))
+    expect(stderr.join("")).not.toContain("not checked")
+  })
+
+  // The build never needed to import the middleware, and a secret it reads may
+  // only exist where the app runs.
+  test.each(targets)(
+    "%s: middleware that needs a runtime secret still builds",
+    {
+      timeout: 60_000,
+    },
+    async (target) => {
+      const { stdout, stderr } = await runBuild(
+        await app(target, 'throw new Error("JWT_SECRET is not set")\n'),
+      )
+      expect(stdout.join("")).toContain("Build complete")
+      expect(stderr.join("")).toContain("middleware after.routes was not checked")
+      expect(stderr.join("")).toContain("JWT_SECRET is not set")
+    },
+  )
+
+  // Vercel bundles the file, so its bundler reports the error instead.
+  test.each(["node", "langsmith", "hono"])(
+    "%s: middleware that doesn't parse still builds, and says so",
+    {
+      timeout: 60_000,
+    },
+    async (target) => {
+      const { stdout, stderr } = await runBuild(await app(target, "export default {\n"))
+      expect(stdout.join("")).toContain("Build complete")
+      expect(stderr.join("")).toContain("middleware after.routes was not checked")
+      expect(stderr.join("")).toContain("src/middleware.ts:2:0: ERROR")
+    },
+  )
+
+  test("node: a built server refuses a list that no longer matches", {
+    timeout: 60_000,
+  }, async () => {
+    const appRoot = await app("node", after('["/hello/[tenant]"]'))
+    await runBuild(appRoot)
+    // modules.mjs imports the middleware source, so the app can drift from its build.
+    await writeFile(join(appRoot, "src/middleware.ts"), after('["/helo"]'))
+    const server = spawn(process.execPath, [join(appRoot, ".b4/build/server.mjs")], {
+      cwd: appRoot,
+      env: { ...process.env, HOST: "127.0.0.1", PORT: "0" },
+      stdio: ["ignore", "ignore", "pipe"],
+      timeout: 50_000,
+    })
+    let output = ""
+    server.stderr.on("data", (chunk) => {
+      output += String(chunk)
+    })
+    const [code] = (await once(server, "close")) as [number | null]
+    expect(output).toContain("B4_E1012")
+    expect(output).toContain('after.routes names no registered route: "/helo"')
+    expect(code).toBe(1)
   })
 })

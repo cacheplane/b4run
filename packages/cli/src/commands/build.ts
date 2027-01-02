@@ -27,6 +27,7 @@ import {
   workspaceProtocolPolicyMessage,
 } from "../lib/runtime/workspace-protocol.js"
 import { runTypegen } from "../lib/typegen/run-typegen.js"
+import { checkMiddlewareAfter, reportUnchecked } from "../lib/verify/check-middleware-after.js"
 import { checkAgentProtocolDefault } from "../lib/verify/check-runtime.js"
 
 interface BuildOptions {
@@ -96,6 +97,12 @@ export async function runBuildCommand(options: BuildOptions, io: CommandIo): Pro
     writeLine(io.stderr, "no build targets configured; nothing emitted")
     return
   }
+
+  // Before typegen and emission too: a list the server refuses would otherwise
+  // deploy, and an edge bundle only finds out on its first request. The build
+  // itself never needs to import the middleware, so no import failure stops it.
+  const { syntaxError } = await checkMiddlewareAfter(manifest, io)
+  if (syntaxError) reportUnchecked(io, syntaxError.cause)
 
   // Validate all bundled markers before typegen, cleaning prior output, or any
   // target emission: an earlier node target must not leave a partial build.

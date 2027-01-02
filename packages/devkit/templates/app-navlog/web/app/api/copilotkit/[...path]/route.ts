@@ -7,7 +7,7 @@ import {
 } from "@copilotkit/runtime/v2"
 import { briefJsonSchema } from "../../../brief/kit"
 import { guardRequest } from "../../../lib/guarded-request"
-import { guardConfigFromEnv, upstreamHeaders } from "../../../lib/proxy-guard"
+import { copilotKitUserId, guardConfigFromEnv, upstreamHeaders } from "../../../lib/proxy-guard"
 import { visitorContext } from "../../../lib/visitor-context"
 
 export const runtime = "nodejs"
@@ -42,6 +42,20 @@ const guardedFetch = forwardIdentity({
 })
 
 /**
+ * CopilotKit's runner also keeps its own in-memory copy of each run, and its
+ * thread, run and stop routes serve that copy without asking B4.run. This ties
+ * each copy to the visitor who made it. Without it every visitor is the same
+ * anonymous caller, so the copies aren't kept apart.
+ * CopilotKit's thread list shows this id to the page, so it is never the cookie's.
+ */
+function identifyVisitor() {
+  const visitorId = visitorContext.getStore()?.visitorId
+  if (visitorId === undefined) throw new Error("No visitor for this CopilotKit request")
+  const id = copilotKitUserId({ internalToken: guardConfigFromEnv().internalToken, visitorId })
+  return { id, name: id }
+}
+
+/**
  * Every run asks for the planning brief kit's JSON Schema (`app/brief/kit.ts`):
  * B4.run binds it on the route's model as structured output, so the final
  * answer is `{ "ui": [...] }` that the chat and the Brief tab render as
@@ -56,6 +70,7 @@ const agent = new B4HttpAgent({
 const handler = createCopilotRuntimeHandler({
   runtime: new CopilotRuntime({
     agents: { default: agent },
+    identifyUser: identifyVisitor,
     // Restores a thread on `connect` by replaying the server's stored events.
     // CopilotKit's own runner class is passed in, so `@b4run/ag-ui` never has to
     // resolve `@copilotkit/runtime` itself.

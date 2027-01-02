@@ -98,6 +98,24 @@ export type MiddlewareAfterHook = (
   run: MiddlewareAfterRun,
 ) => Promise<MiddlewareAfterResult | void> | MiddlewareAfterResult | void
 
+/** An `after` hook that applies to some routes only: see `MiddlewareDefinition.after`. */
+export interface MiddlewareAfterDefinition {
+  /**
+   * The routes the hook applies to. Each entry is a route id as `b4 check`
+   * prints it, with dynamic segments in brackets and route groups left out,
+   * such as `/support/[tenant]`, and matches exactly the route a run was sent
+   * to. An empty list, or an entry that names no route, stops the server from
+   * starting and fails `b4 check` and `b4 build` (`B4_E1012`).
+   *
+   * Every other route runs as if the app had no `after` hook: `run` is never
+   * called, its text streams as the model writes it, and its graph's steps are
+   * saved as they happen.
+   */
+  readonly routes: readonly string[]
+  /** The final-message decision for those routes. */
+  readonly run: MiddlewareAfterHook
+}
+
 /** What `setup` receives. Deliberately small; see `MiddlewareDefinition.setup`. */
 export interface MiddlewareSetupContext {
   /** Absolute path of the app root the runtime was booted for. */
@@ -152,8 +170,13 @@ export interface MiddlewareDefinition {
    * tool call proves it was not the final message. A run that parks on a
    * human-in-the-loop interrupt does not run the hook; the resume that
    * completes it does.
+   *
+   * A function applies to every route. To leave some routes out of both the
+   * decision and the buffering, pass `{ routes, run }`: B4.run reads `routes`
+   * before a run starts, which a `routeId` check inside the hook is too late
+   * for.
    */
-  readonly after?: MiddlewareAfterHook
+  readonly after?: MiddlewareAfterHook | MiddlewareAfterDefinition
 }
 
 /**

@@ -377,6 +377,8 @@ plain text and read back unchanged, so no migration is needed.
 
 The `422` refusals carry [`B4_E5401`](/docs/errors).
 
+On the [Hono and Vercel targets](/docs/deployment/edge#when-a-run-fails), an `agent` route that can't take client tools (`client_tools_not_supported`) isn't refused up front: the response is `200` and the stream ends with a `RUN_ERROR` that gives the reason.
+
 ## Multimodal content
 
 A 1.0 message's `content` may be a list of parts: `text`, and `image`, `audio`, `video` or `document` parts whose `source` is inline bytes (`data`, base64 with a `mimeType`), a URL (`url`), or a handle the model provider issued (`file`). B4.run carries them to the route's model as LangChain content blocks: inline bytes as bytes, a URL as a URL — B4.run never fetches it; the provider does — and a provider handle as that provider's file id, when the route runs on the provider that minted it. A `document` is a PDF: a part whose `mimeType` is not `application/pdf` is not guessed at.
@@ -510,6 +512,12 @@ const callerFetch = forwardIdentity({
 const agent = new B4HttpAgent({ url: `${b4Url}/agui/${encodeURIComponent("/chat#agent")}`, fetch: callerFetch })
 const runtime = new CopilotRuntime({
   agents: { default: agent },
+  // CopilotKit's runner keeps its own copy of each run. This ties it to the caller.
+  identifyUser: () => {
+    const userId = caller.getStore()?.userId
+    if (userId === undefined) throw new Error("No caller for this request")
+    return { id: userId, name: userId }
+  },
   // CopilotKit's own runner class goes in: @b4run/ag-ui never imports @copilotkit/runtime.
   runner: createB4AgentRunner(InMemoryAgentRunner, { url: b4Url, fetch: callerFetch }),
 })
@@ -552,9 +560,16 @@ Avoid `x-*` names for the secret on a LangSmith deployment, which copies `x-*` r
 
 The runner takes identity headers from your server-side `fetch` and never forwards browser headers. Derive the identity for each request as in the Navlog example. A fixed service credential could let any visitor restore a conversation by ID. A denied read restores as an empty chat.
 
-CopilotKit's `identifyUser` doesn't protect this history. It only covers the threads CopilotKit's own runner holds. B4.run decides who can read a thread, from the identity your `forwardIdentity` fetch sends and the server's own auth and middleware.
+An app with more than one user needs both halves of this identity. They protect two different copies of a conversation:
 
-React and `@copilotkit/react-core` `>=1.76.0` are optional peer dependencies, so a server-only consumer of the root or `/sse` entry installs nothing extra; only the `/react/copilotkit` entry imports CopilotKit. The server-side `/copilotkit-runtime` entry, which only a CopilotKit runtime route imports, never imports `@copilotkit/runtime`: the route passes CopilotKit's `InMemoryAgentRunner` class to `createB4AgentRunner`, so the runner extends the copy the route resolves. Its `rxjs` is a regular dependency of the package. 1.76.0 is the first `@copilotkit/react-core` whose bundled AG-UI client speaks 1.0, the protocol B4.run serves; earlier releases resolve a pre-1.0 `@ag-ui/*` (0.0.59 on 1.70–1.75), and npm 7+ rejects the unmet peer with `ERESOLVE` where pnpm only warns. B4.run tests against 1.84.1. 1.85.0 and later install but aren't supported yet: they bring in a package that needs Zod 3, and B4.run tests on Zod 4. From 1.90.1, reloading a chat while a resumed run is still going can also lose its earlier messages. The `/react` subpath also exports the kit's building blocks (`Step`, `StepGroup`, `PlanStep`, `ReasoningStep`, `SubagentStep`, `Disclosure`, `StepIcon`) for a client that presents the activities its own way. The reducers live in `@b4run/ag-ui/view`, which has no React dependency: `reduceTurns` folds a whole thread into turns, steps and approvals, for any framework.
+- **B4.run's history.** B4.run decides who can read a thread, from the identity your `forwardIdentity` fetch sends and the server's own auth and middleware. `identifyUser` plays no part in it.
+- **CopilotKit's copy.** CopilotKit's runner also keeps recent runs in memory. Its own routes read a thread's messages, stop a run or start one without asking B4.run. Return the signed-in user's id from `identifyUser`, and each user reaches only their own copies. Leave it out, and every caller counts as the same anonymous user, so those copies aren't kept apart.
+
+CopilotKit's thread list returns that id to the page as `createdById`. Return an id that is safe to show, never a session token or cookie value. If a secret is all you have, return an HMAC of it, as the Navlog example does.
+
+CopilotKit uses `identifyUser` this way from 1.83.0. Use that version or later for an app with users. With it set, a thread id belongs to the first user who runs it, and another user's run on the same id gets a `404`.
+
+React and `@copilotkit/react-core` `>=1.76.0` are optional peer dependencies, so a server-only consumer of the root or `/sse` entry installs nothing extra; only the `/react/copilotkit` entry imports CopilotKit. The server-side `/copilotkit-runtime` entry, which only a CopilotKit runtime route imports, never imports `@copilotkit/runtime`: the route passes CopilotKit's `InMemoryAgentRunner` class to `createB4AgentRunner`, so the runner extends the copy the route resolves. Its `rxjs` is a regular dependency of the package. 1.76.0 is the first `@copilotkit/react-core` whose bundled AG-UI client speaks 1.0, the protocol B4.run serves; earlier releases resolve a pre-1.0 `@ag-ui/*` (0.0.59 on 1.70–1.75), and npm 7+ rejects the unmet peer with `ERESOLVE` where pnpm only warns. B4.run tests against 1.93.2. CopilotKit 1.85.0 and later bring in `@a2ui/web_core` 0.15.0, which needs Zod 3. A normal install gives it its own copy. If you force Zod 4 on every package with an override, CopilotKit fails to load with `Cannot read properties of undefined (reading 'call')`: leave `@a2ui/web_core` out of that override. The `/react` subpath also exports the kit's building blocks (`Step`, `StepGroup`, `PlanStep`, `ReasoningStep`, `SubagentStep`, `Disclosure`, `StepIcon`) for a client that presents the activities its own way. The reducers live in `@b4run/ag-ui/view`, which has no React dependency: `reduceTurns` folds a whole thread into turns, steps and approvals, for any framework.
 
 For the full application wiring (a thread rail, suggestions, generic tool cards, and permissions), see the [flight-planner web UI recipe](/docs/recipes/flight-planner-web-ui) and its [`examples/navlog/web`](https://github.com/cacheplane/b4run/tree/main/examples/navlog/web) implementation.
 
@@ -573,7 +588,7 @@ Load the stylesheet once, in `angular.json`'s `styles` or a global stylesheet:
 "styles": ["@b4run/ag-ui/styles.css", "src/styles.css"]
 ```
 
-With CopilotKit's Angular chat (`@copilotkit/angular`, tested with 0.6.0), provide the activity store next to the chat and hand `<copilot-chat>` the kit's assistant message, reasoning message and approvals:
+With CopilotKit's Angular chat (`@copilotkit/angular`, tested with 0.7.0), provide the activity store next to the chat and hand `<copilot-chat>` the kit's assistant message, reasoning message and approvals:
 
 ```ts
 import { Component, inject } from "@angular/core"
@@ -701,7 +716,9 @@ response.write(encodeAgUiEvent(event, request.headers.accept))
 | `interrupt` | terminal `RUN_FINISHED` with `outcome.type: "interrupt"`, after the results of the other calls in the same step; each interrupt's approval grant is at `metadata.grant` |
 | `done` | terminal `RUN_FINISHED` with `outcome.type: "success"`; when this run left client-provided tool calls parked, `outcome.pendingToolCallIds` names them; a null route result is omitted, never `null` |
 | an observed cooperative Stop, or a server shutdown during the run | terminal `RUN_FINISHED` with `outcome.type: "cancelled"` |
-| upstream error | terminal `RUN_ERROR` |
+| upstream error | terminal `RUN_ERROR` with the error's own message, and its `code` when that is a string |
+
+B4.run's own `/agui` endpoint doesn't send that last row's message for an error the app didn't choose: it sends `Run execution failed` with no `code`, and [logs the cause](/docs/retry#what-the-client-sees). If you call `toAguiEvents` yourself, do the same before you send the event to a client.
 
 ### Tool calls and their message
 
@@ -921,6 +938,8 @@ Strict OpenAI structured outputs need a schema OpenAI accepts in strict mode: ev
 | --- | --- |
 | `invalid_response_schema` | `forwardedProps.responseSchema` is present but not a JSON Schema object. Judged from the body alone, before middleware runs. |
 | `response_schema_not_supported` | The route is not an `agent` route, or its provider (`google`, `mistral`, `groq`, `ollama`, `xai`, `openrouter`) has no schema-constrained output mode that coexists with tool calls. Judged after middleware has admitted the caller. |
+
+On the [Hono and Vercel targets](/docs/deployment/edge#when-a-run-fails), an `agent` route that can't take a schema isn't refused up front: the response is `200` and the stream ends with a `RUN_ERROR` that gives the reason.
 
 A run without `forwardedProps.responseSchema` is unchanged. B4.run reads no library-specific key, such as `hashbrown`, from the body.
 

@@ -27,6 +27,7 @@ import { loadStaticModules } from "../lib/runtime/static-modules.js"
 import { discoverToolDefinitions } from "../lib/runtime/tool-discovery.js"
 import { localServerStorageWarning } from "../lib/runtime/warn-local-server-storage.js"
 import { collectUnknownModelIdWarnings } from "../lib/runtime/warn-unknown-model-ids.js"
+import { checkMiddlewareAfter } from "../lib/verify/check-middleware-after.js"
 import { checkAgentProtocolDefault } from "../lib/verify/check-runtime.js"
 
 interface CheckOptions {
@@ -111,6 +112,11 @@ export async function runCheckCommand(options: CheckOptions, io: CommandIo): Pro
     // The same resolver route preparation reads, so a mistyped read-only
     // opt-out fails check instead of leaving AGENTS.md writable.
     resolveAgentsMdConfig(loadedConfig)
+
+    // A file that does not parse fails the check; one that only fails to run
+    // here is reported and does not.
+    const { syntaxError } = await checkMiddlewareAfter(manifest, io)
+    if (syntaxError) throw syntaxError
 
     // Typed as known names, but a JS config arrives untyped — keep validating.
     const buildTargets: readonly string[] | undefined = loadedConfig.build?.targets

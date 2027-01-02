@@ -11,9 +11,9 @@
     "typecheck": "tsc -p . --noEmit"
   },
   "dependencies": {
-    "@ag-ui/client": "1.0.2",
-    "@copilotkit/react-core": "1.84.1",
-    "@copilotkit/runtime": "1.84.1",
+    "@ag-ui/client": "1.0.5",
+    "@copilotkit/react-core": "1.93.2",
+    "@copilotkit/runtime": "1.93.2",
     "@b4run/ag-ui": "{{b4AgUiSpecifier}}",
     "@b4run/sdk": "{{b4SdkSpecifier}}",
     "@hashbrownai/core": "0.7.0",

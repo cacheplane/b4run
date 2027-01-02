@@ -582,6 +582,31 @@ describe("b4 dev lifecycle", () => {
     })
   })
 
+  test("checks the middleware after.routes list again when it is edited", {
+    timeout: 30_000,
+  }, async () => {
+    const middleware = (route: string) =>
+      `export default { handle: () => ({ action: "continue" }), after: { routes: ["${route}"], run() {} } };\n`
+    const appRoot = await createFixtureApp({
+      "b4.config.ts": "export default {};\n",
+      "package.json": '{"type":"module"}\n',
+      "src/app/support/[tenant]/index.ts": `export const graph = async () => ({ version: "healthy" });\n`,
+      "src/middleware.ts": middleware("/support/[tenant]"),
+    })
+    const dev = await startDevProcess({ cwd: appRoot })
+    devProcesses.push(dev)
+    await dev.waitForReady()
+    const readyCount = dev.readyCount()
+
+    await writeFile(join(appRoot, "src/middleware.ts"), middleware("/suport"), "utf8")
+    await dev.waitForLog(/after\.routes names no registered route: "\/suport"/)
+    await dev.waitForNotReady()
+    expect(dev.exited).toBe(false)
+
+    await writeFile(join(appRoot, "src/middleware.ts"), middleware("/support/[tenant]"), "utf8")
+    await dev.waitForNextReady(readyCount)
+  })
+
   test("drains a fixing edit queued while a watched restart is failing", {
     timeout: 30_000,
   }, async () => {
@@ -828,11 +853,13 @@ describe("b4 dev lifecycle", () => {
       "b4.config.ts": "export default {};\n",
       "package.json": '{"type":"module"}\n',
       "src/app/support/[tenant]/index.ts": `
-        import { writeFile } from "node:fs/promises";
+        import { writeFileSync } from "node:fs";
 
+        // Blocks the event loop. A route that only never settles is abandoned by the
+        // child's own shutdown limit, so the child exits by itself and is never killed.
         export const graph = async () => {
-          await writeFile(${JSON.stringify(markerPath)}, "started", "utf8")
-          await new Promise(() => {})
+          writeFileSync(${JSON.stringify(markerPath)}, "started", "utf8")
+          for (;;) {}
         };
       `,
     })

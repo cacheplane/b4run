@@ -147,7 +147,7 @@ On any version, the hook sees only the final message. Keep a secret out of the m
 **`after` has edges.** The [middleware guide](/docs/middleware#validating-the-final-assistant-message) has the full list. These are the ones to plan for:
 
 - It runs only on AG-UI runs, and it's skipped when a run stops for approval. An AG-UI run that resumes it calls the hook.
-- It runs for every route in the app, which is why the one above looks at `routeId`.
+- It runs for every route in the app, which is why the one above looks at `routeId`. From the release after 0.15.20, you can [list its routes](/docs/middleware#choosing-the-routes) instead.
 - It gets an empty `finalMessage` when a `returnDirect` tool ended the run.
 - If it throws, the run ends with an error. The hook above throws on `/assistant` when the reply isn't JSON, so send the schema on every run there.
 

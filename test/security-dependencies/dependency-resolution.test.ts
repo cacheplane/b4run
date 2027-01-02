@@ -580,7 +580,7 @@ function providerUtilsRootPathFailure(
     return `${targetIdentity} starts at unexpected importer ${root}`
   }
   const runtimeIndex = path.findIndex((identity) =>
-    isPackageIdentity(identity, "@copilotkit/runtime", (candidate) => candidate === "1.84.1"),
+    isPackageIdentity(identity, "@copilotkit/runtime", (candidate) => candidate === "1.93.2"),
   )
   const vertexIndex = path.findIndex((identity) =>
     isPackageIdentity(
@@ -723,7 +723,7 @@ describe("dependency security graph invariants", () => {
     // The host passes CopilotKit's runner class in (`createB4AgentRunner`), so the
     // published package never resolves `@copilotkit/runtime` itself: npm may place
     // it where a hoisted `@b4run/ag-ui` cannot see it.
-    expect(agUiDevDependencies["@copilotkit/runtime"]).toBe("1.84.1")
+    expect(agUiDevDependencies["@copilotkit/runtime"]).toBe("1.93.2")
     expect(agUiDependencies["@copilotkit/runtime"]).toBeUndefined()
     expect(
       requireStringMap(agUiManifest.peerDependencies, `${agUiManifestPath}.peerDependencies`)[
@@ -740,7 +740,7 @@ describe("dependency security graph invariants", () => {
     ).toBeUndefined()
     expect(
       importerDependency(workspace, "packages/ag-ui", "devDependencies", "@copilotkit/runtime"),
-    ).toEqual({ specifier: "1.84.1", version: expect.stringMatching(/^1\.84\.1/) })
+    ).toEqual({ specifier: "1.93.2", version: expect.stringMatching(/^1\.93\.2/) })
   })
 
   it("makes the examples and AG-UI package stable CopilotKit owners", () => {
@@ -756,13 +756,13 @@ describe("dependency security graph invariants", () => {
         manifest.dependencies,
         `${manifestPath}.dependencies`,
       )
-      expect(manifestDependencies["@copilotkit/react-core"]).toBe("1.84.1")
-      expect(manifestDependencies["@copilotkit/runtime"]).toBe("1.84.1")
-      expect(manifestDependencies["@ag-ui/client"]).toBe("1.0.2")
+      expect(manifestDependencies["@copilotkit/react-core"]).toBe("1.93.2")
+      expect(manifestDependencies["@copilotkit/runtime"]).toBe("1.93.2")
+      expect(manifestDependencies["@ag-ui/client"]).toBe("1.0.5")
 
       for (const dependency of ["@copilotkit/react-core", "@copilotkit/runtime"] as const) {
         const owned = importerDependency(workspace, importerName, "dependencies", dependency)
-        expect(owned.specifier).toBe("1.84.1")
+        expect(owned.specifier).toBe("1.93.2")
         const target = importerDependencyLocator(
           workspace,
           importerName,
@@ -771,12 +771,12 @@ describe("dependency security graph invariants", () => {
         )
         expect({ name: target.name, version: target.version }).toEqual({
           name: dependency,
-          version: "1.84.1",
+          version: "1.93.2",
         })
       }
       expect(importerDependency(workspace, importerName, "dependencies", "@ag-ui/client")).toEqual({
-        specifier: "1.0.2",
-        version: "1.0.2",
+        specifier: "1.0.5",
+        version: expect.stringMatching(/^1\.0\.5(?:\(|$)/),
       })
       const agUiTarget = importerDependencyLocator(
         workspace,
@@ -786,7 +786,7 @@ describe("dependency security graph invariants", () => {
       )
       expect({ name: agUiTarget.name, version: agUiTarget.version }).toEqual({
         name: "@ag-ui/client",
-        version: "1.0.2",
+        version: "1.0.5",
       })
     }
 
@@ -803,10 +803,10 @@ describe("dependency security graph invariants", () => {
       agUiManifest.devDependencies,
       `${agUiManifestPath}.devDependencies`,
     )
-    expect(agUiDependencies["@ag-ui/core"]).toBe("1.0.2")
-    expect(agUiDependencies["@ag-ui/encoder"]).toBe("1.0.2")
-    expect(agUiDevDependencies["@ag-ui/client"]).toBe("1.0.2")
-    expect(agUiDevDependencies["@copilotkit/react-core"]).toBe("1.84.1")
+    expect(agUiDependencies["@ag-ui/core"]).toBe("1.0.5")
+    expect(agUiDependencies["@ag-ui/encoder"]).toBe("1.0.5")
+    expect(agUiDevDependencies["@ag-ui/client"]).toBe("1.0.5")
+    expect(agUiDevDependencies["@copilotkit/react-core"]).toBe("1.93.2")
     expect(
       requireStringMap(agUiManifest.peerDependencies, `${agUiManifestPath}.peerDependencies`)[
         "@copilotkit/react-core"
@@ -818,15 +818,15 @@ describe("dependency security graph invariants", () => {
       ],
     ).toBe(">=1.0.1 <2.0.0")
     for (const name of ["@copilotkit/react-core", "@copilotkit/runtime"] as const) {
-      const clientVersions = snapshotDependencyVersions(workspace, name, "1.84.1", "@ag-ui/client")
+      const clientVersions = snapshotDependencyVersions(workspace, name, "1.93.2", "@ag-ui/client")
       expect(clientVersions.length).toBeGreaterThan(0)
       for (const clientVersion of clientVersions) {
-        expect(clientVersion.startsWith("1.0.2")).toBe(true)
+        expect(clientVersion.startsWith("1.0.5")).toBe(true)
       }
     }
     expect(
       importerDependency(workspace, "packages/ag-ui", "devDependencies", "@ag-ui/client"),
-    ).toEqual({ specifier: "1.0.2", version: "1.0.2" })
+    ).toEqual({ specifier: "1.0.5", version: expect.stringMatching(/^1\.0\.5(?:\(|$)/) })
     const agUiClientOwner = importerDependencyLocator(
       workspace,
       "packages/ag-ui",
@@ -835,7 +835,7 @@ describe("dependency security graph invariants", () => {
     )
     expect({ name: agUiClientOwner.name, version: agUiClientOwner.version }).toEqual({
       name: "@ag-ui/client",
-      version: "1.0.2",
+      version: "1.0.5",
     })
     const agUiOwner = importerDependency(
       workspace,
@@ -843,7 +843,7 @@ describe("dependency security graph invariants", () => {
       "devDependencies",
       "@copilotkit/react-core",
     )
-    expect(agUiOwner.specifier).toBe("1.84.1")
+    expect(agUiOwner.specifier).toBe("1.93.2")
     const agUiReactCoreOwner = importerDependencyLocator(
       workspace,
       "packages/ag-ui",
@@ -852,7 +852,7 @@ describe("dependency security graph invariants", () => {
     )
     expect({ name: agUiReactCoreOwner.name, version: agUiReactCoreOwner.version }).toEqual({
       name: "@copilotkit/react-core",
-      version: "1.84.1",
+      version: "1.93.2",
     })
 
     const cliManifestPath = "packages/cli/package.json"
@@ -862,15 +862,19 @@ describe("dependency security graph invariants", () => {
     )
     expect(
       requireStringMap(cliManifest.dependencies, `${cliManifestPath}.dependencies`)["@ag-ui/core"],
-    ).toBe("1.0.2")
+    ).toBe("1.0.5")
   })
 
-  // CopilotKit 1.85.0 and later bring in `@a2ui/web_core` 0.15.0, which calls a
-  // Zod 3 internal as it loads and throws on the Zod 4 our override resolves.
+  // CopilotKit 1.85.0 and later pin `@a2ui/web_core` 0.15.0, which calls a Zod 3
+  // internal as it loads and throws on the Zod 4 our override resolves. The
+  // `@a2ui/web_core@0.15.0` override swaps in 0.16.1, which loads on Zod 4. It
+  // names that one version, so it stops applying once CopilotKit moves on.
+  // Loading is all it fixes: A2UI data bindings still need Zod 3, here as on
+  // the 0.10.4 that CopilotKit 1.84.1 pins. Nothing in this repository uses A2UI.
   // `@copilotkit/angular` and the channels packages take CopilotKit's own
-  // packages by caret range, so a fresh resolution can add that second tree next
-  // to the pinned one. The exact pins in packages/ag-ui keep the ranges on 1.84.1.
-  it("contains only CopilotKit 1.84.1 package identities", () => {
+  // packages by caret range, so a fresh resolution can add a second tree next
+  // to the pinned one. The exact pins in packages/ag-ui keep the ranges on 1.93.2.
+  it("contains only CopilotKit 1.93.2 package identities", () => {
     const workspace = readWorkspace()
     const agUiManifestPath = "packages/ag-ui/package.json"
     const agUiManifest = parseJsonRecord(
@@ -890,16 +894,21 @@ describe("dependency security graph invariants", () => {
       "@copilotkit/web-components",
       "@copilotkit/web-inspector",
     ] as const) {
-      expect(pins[name], name).toBe("1.84.1")
-      expect(packageVersions(workspace, name), name).toEqual(["1.84.1"])
+      expect(pins[name], name).toBe("1.93.2")
+      expect(packageVersions(workspace, name), name).toEqual(["1.93.2"])
     }
-    expect(packageVersions(workspace, "@a2ui/web_core")).toEqual(["0.10.4"])
+    expect(packageVersions(workspace, "@a2ui/web_core")).toEqual(["0.16.1"])
+    expect(
+      Object.entries(workspace.manifestOverrides).filter(([selector]) =>
+        selector.includes("@a2ui/web_core"),
+      ),
+    ).toEqual([["@a2ui/web_core@0.15.0", "0.16.1"]])
   })
 
-  it("keeps direct AG-UI on 1.0.2 and confines the legacy 0.0.59 to CopilotKit channels", () => {
+  it("keeps direct AG-UI on 1.0.5 and confines the legacy 0.0.59 to CopilotKit channels", () => {
     const workspace = readWorkspace()
     const versions = packageVersions(workspace, "@ag-ui/client")
-    expect(versions).toContain("1.0.2")
+    expect(versions).toContain("1.0.5")
     expect(versions).not.toContain("0.0.58")
     expect(versions).not.toContain("0.0.54")
     expect(legacyAgUiParentFailures(workspace)).toEqual([])
@@ -1144,7 +1153,7 @@ describe("dependency security graph invariants", () => {
 
   it("rejects malformed provider-utils root paths", () => {
     const target = "@ai-sdk/provider-utils@3.0.50(zod@3.25.76)"
-    const runtime = "@copilotkit/runtime@1.84.1(zod@3.25.76)"
+    const runtime = "@copilotkit/runtime@1.93.2(zod@3.25.76)"
     const vertex = "@ai-sdk/google-vertex@3.0.1(zod@3.25.76)"
     expect(
       providerUtilsRootPathFailure(target, ["examples/chat/web", runtime, vertex, target]),
@@ -1179,8 +1188,8 @@ describe("dependency security graph invariants", () => {
         "examples/chat/web": {
           dependencies: {
             "@copilotkit/runtime": {
-              specifier: "1.84.1",
-              version: "1.84.1(zod@3.25.76)",
+              specifier: "1.93.2",
+              version: "1.93.2(zod@3.25.76)",
             },
           },
         },
@@ -1189,7 +1198,7 @@ describe("dependency security graph invariants", () => {
       packages: {
         "@ai-sdk/google-vertex@3.0.1": {},
         "@ai-sdk/provider-utils@3.0.50": {},
-        "@copilotkit/runtime@1.84.1": {},
+        "@copilotkit/runtime@1.93.2": {},
       },
       snapshots: {
         "@ai-sdk/google-vertex@3.0.1(zod@3.25.76)": {
@@ -1199,7 +1208,7 @@ describe("dependency security graph invariants", () => {
         },
         [approvedProvider]: {},
         [orphanProvider]: {},
-        "@copilotkit/runtime@1.84.1(zod@3.25.76)": {
+        "@copilotkit/runtime@1.93.2(zod@3.25.76)": {
           dependencies: {
             "@ai-sdk/google-vertex": "3.0.1(zod@3.25.76)",
           },

@@ -213,7 +213,9 @@ async function setupControlledServer(controlled: ControlledServerOptions): Promi
         ({ getTuple: async () => undefined } as unknown as BaseCheckpointSaver),
       liveTurnHub: controlled.liveTurnHub ?? createLiveTurnHub(),
       middleware: controlled.middleware,
-      ...(controlled.middlewareAfter ? { middlewareAfter: controlled.middlewareAfter } : {}),
+      ...(controlled.middlewareAfter
+        ? { middlewareAfterFor: () => controlled.middlewareAfter }
+        : {}),
       registry: {
         appRoot,
         entries,
@@ -1370,7 +1372,7 @@ it.each(["failure", "cancellation", "shutdown"])(
         output:
           mode === "shutdown"
             ? { error: "Server shutting down" }
-            : { error: "route failed during live attach" },
+            : { error: "Run execution failed" },
       })
       expect(await attachment.next()).toBeNull()
     } finally {

@@ -19,12 +19,64 @@ hook](/docs/middleware#where-the-hook-doesnt-run).
 This includes `agent` routes that export [their own compiled graph or plain
 function](/docs/middleware#your-own-graph-or-function). On the default storage, a
 compiled graph's run never called the hook before. It does now, so check that your
-hook handles those routes, for example by looking at `routeId`. Whatever the hook
-decides, an app with an `after` hook now holds these graphs' steps in memory from
+hook handles those routes. Whatever the hook decides, an app with an `after` hook
+now holds these graphs' steps in memory from
 the first assistant text that calls no tools until the run ends: thread reads and
 `/threads/:thread_id/stream` show nothing new until then, and a killed process
 loses those steps, including the record of tools that already ran. A graph with its
 own checkpointer still keeps its own answer.
+
+To keep a route as it was, for example a long-running graph, list only the routes
+the hook is for: `after: { routes: ["/chat"], run }`. [Every other
+route](/docs/middleware#choosing-the-routes) runs as if the app had no `after`
+hook. A plain `after` function still applies to every route.
+
+`b4 check` and `b4 build` now import `src/middleware.ts` to check that list, and
+neither reads `.env`. If the file fails to run there, they say the list wasn't
+checked and carry on. A file that doesn't parse now fails `b4 check`.
+
+## Run errors on Hono and Vercel no longer show the cause (unreleased)
+
+This affects apps built for the `hono` and `vercel` targets, and hosts that pass
+`requestStores`. When an error ended a run, the AG-UI client used to get the
+error's own message and `code` in `RUN_ERROR`, and the server logged nothing. That
+covers a route that throws, a tool called from a workflow, and a model call that
+still fails after any retries. In the release after 0.15.20 the client gets
+`Run execution failed` with no `code`, as it already does from `b4 dev` and
+`b4 start`, and the server writes one
+[`B4.run run failed` line](/docs/retry#what-the-client-sees) with the cause.
+
+If your UI showed or matched on those messages, catch the error in the route, or in
+the tool it calls, and return the text the user should see as the answer.
+[`reject()`](/docs/middleware#afterrun) can't replace it: `handle` runs before the
+run, and `after` isn't called when the run throws. If your logs can't hold user
+text, set `B4_LOG_ERROR_MESSAGE_DISABLED=1`.
+
+Tools on an `agent()` route haven't changed. One that throws doesn't end the run, and
+the model and the client both read its message as the tool result.
+
+On every target, the `503` for a request cut short by a server shutdown no longer
+carries the underlying error's message. `error.details.error` is now always
+`Runtime server shutting down`.
+
+## Identify users in a CopilotKit route (unreleased)
+
+Action required if your app has users and a CopilotKit runtime route. CopilotKit's
+runner keeps its own copy of recent runs, and its routes serve that copy without
+asking B4.run. Until your app makes this change, every caller counts as the same
+anonymous user, so those copies aren't kept apart between your users. Upgrading the
+packages alone doesn't change that.
+
+Upgrade to CopilotKit 1.83.0 or later and [pass `identifyUser` to
+`CopilotRuntime`](/docs/ag-ui#restoring-a-conversation-after-a-reload), returning
+an id for the signed-in user. CopilotKit's thread list shows that id to the page,
+so never return a session token or cookie value.
+
+An app created from the navlog template needs the same change in
+`web/app/api/copilotkit/[...path]/route.ts`. Its visitor id is a cookie value, so
+also copy `copilotKitUserId` from the template's `web/app/lib/proxy-guard.ts`.
+
+B4.run now tests against CopilotKit 1.93.2 and AG-UI 1.0.5.
 
 ## Failed and parallel tool calls (unreleased)
 

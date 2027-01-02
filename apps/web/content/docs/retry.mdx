@@ -50,7 +50,11 @@ An HTTP client learns that the run failed, but not why. The provider's message s
 - **AG-UI:** the stream ends with `RUN_ERROR` and the message `Run execution failed`.
 - **Agent Protocol:** `runs/wait` and `runs/stream` return the run with status `error` and `metadata.b4.reason` set to `execution_error`. The HTTP status is still `200`, so check the run's status.
 
-The cause is in the server's log. When a run fails with an error, `b4 dev`, `b4 start` and your own deployment write one line to stderr (wrapped here):
+The same holds on every build target for any error that ends a run: a route that throws, a tool called from a workflow, or a model call that still fails after any retries. On an `agent()` route, a tool that throws or a subagent that fails doesn't end the run. Its message becomes the tool result, which the model and the client both read.
+
+To show your own message, catch the error in the route, or in the tool it calls, and return the text as the answer. [`reject()`](/docs/middleware#afterrun) can't do this: `handle` runs before the run, and `after` isn't called when the run throws. You can't catch a model call that B4.run makes for an `agent()` route, so show your own text in the UI when `RUN_ERROR` arrives.
+
+The cause is in the server's log. When a run fails with an error, `b4 dev`, `b4 start` and your own deployment write one line to stderr (wrapped here). On the [Hono and Vercel targets](/docs/deployment/edge) that is the Worker's or function's log.
 
 ```text
 B4.run run failed — thread=3f0c… run=91ab… route=/research#agent
@@ -60,7 +64,8 @@ B4.run run failed — thread=3f0c… run=91ab… route=/research#agent
 
 | Field | When it appears |
 |---|---|
-| `thread`, `run`, `route` | Always. These are the server's ids. |
+| `thread`, `route` | Always. |
+| `run` | The server's id for the run. Left out on the Hono and Vercel targets, and wherever you pass `requestStores`, because nothing there stores the run. Use `thread` and `client_run` instead. |
 | `client_run` | The run came over AG-UI with a `runId` of its own, which is the one your client knows. |
 | `error`, `message` | The class and message of the error. |
 | `status`, `code`, `type`, `request_id` | The error carries them: the provider's HTTP status, its error code and type, and the id its support team asks for. |

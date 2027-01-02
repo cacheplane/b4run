@@ -14,7 +14,6 @@ import type { PermissionsStore } from "@b4run/permissions"
 import type {
   B4MessageContent,
   ClientToolRecorder,
-  MiddlewareAfterHook,
   MiddlewareAfterMessage,
   MiddlewareHandler,
   MiddlewareRequest,
@@ -34,8 +33,10 @@ import {
   nonAgentResponseFormatMessage,
   type RouteResumePayload,
   streamResolvedRoute,
+  UnsupportedRequestError,
 } from "../runtime/execute-route-core.js"
 import { createRouteAssistantId } from "../runtime/route-identity.js"
+import { logRunFailure } from "../runtime/run-failure-log.js"
 import type { SandboxManager } from "../runtime/sandbox-manager.js"
 import type { B4StaticModules } from "../runtime/static-modules-core.js"
 import type { StreamChunk } from "../runtime/stream-types.js"
@@ -72,8 +73,13 @@ import {
 } from "./client-tool-runtime.js"
 import { type ClientToolTurn, resolveClientToolTurn } from "./client-tool-turn.js"
 import type { LiveTurnHub, LiveTurnProducer } from "./live-turn-hub.js"
-import { headersToRecord, runMiddleware } from "./middleware.js"
-import { AnsweredRunError, createMiddlewareAfterGuard } from "./middleware-after.js"
+import { headersToRecord, type MiddlewareAfterFor, runMiddleware } from "./middleware.js"
+import {
+  AnsweredRunError,
+  createMiddlewareAfterGuard,
+  MiddlewareAfterError,
+  RUN_FAILED_MESSAGE,
+} from "./middleware-after.js"
 import { toWebRequest, writeNodeResponse } from "./node-web-adapter.js"
 import { readParkedRoute, settleParkedRoute } from "./parked-route.js"
 import {
@@ -150,11 +156,12 @@ export interface AgUiFetchRequestOptions {
   readonly liveTurnHub: LiveTurnHub
   readonly middleware: MiddlewareHandler | undefined
   /**
-   * The middleware's final-message hook, when its definition has one. Wraps
-   * the route stream so the final assistant message reaches the client only
-   * once the hook has answered; absent, the stream is not wrapped at all.
+   * Finds the middleware's final-message hook for the route, when its
+   * definition has one. Wraps the route stream so the final assistant message
+   * reaches the client only once the hook has answered; absent, or for a route
+   * the hook does not apply to, the stream is not wrapped at all.
    */
-  readonly middlewareAfter?: MiddlewareAfterHook
+  readonly middlewareAfterFor?: MiddlewareAfterFor
   /**
    * Boot-resolved permissions store (or a per-request factory in dev),
    * forwarded into route execution so no per-request store construction is
@@ -380,7 +387,7 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
     getMemoryStore,
     liveTurnHub,
     middleware,
-    middlewareAfter,
+    middlewareAfterFor,
     permissionsStore,
     registry,
     resumeClaims,
@@ -1286,7 +1293,7 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       // The live-turn entry cannot leak open with the run slot about to be
       // released by the outer `finally` below: a viewer that raced this
       // failure gets a terminal frame instead of a hanging heartbeat.
-      liveTurn?.close({ output: { error: String(error) }, type: "done" })
+      liveTurn?.close({ output: { error: RUN_FAILED_MESSAGE }, type: "done" })
       throw error
     }
 
@@ -1336,12 +1343,34 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
     // interrupted route has actually unwound.
     let deferredTerminal: Uint8Array | undefined
     let terminalEvent: RunFinishedEvent | RunErrorEvent | undefined
+    // What the run threw, kept aside because `toAguiEvents` turns it into text.
+    let thrown: { readonly error: unknown } | undefined
+    const keepThrown = (error: unknown) => {
+      thrown = { error }
+    }
+    let failureLogged = false
+    const logFailure = (error: unknown): void => {
+      if (failureLogged) return
+      failureLogged = true
+      logRunFailure({ threadId, route: route.assistantId, clientRunId: input.runId }, error)
+    }
+    /** The client's `RUN_ERROR`; the operator gets the cause, as for a stored Run. */
+    const runError = (error: unknown, usage: RunErrorEvent["usage"]): RunErrorEvent => {
+      const chosen = chosenError(error)
+      if (!chosen) logFailure(error)
+      return {
+        type: EventType.RUN_ERROR,
+        ...(chosen ?? { message: RUN_FAILED_MESSAGE }),
+        ...(usage !== undefined ? { usage } : {}),
+      }
+    }
     const stream = new ReadableStream<Uint8Array>({
       async start(controller) {
         try {
           try {
-            const afterGuard = middlewareAfter
-              ? createMiddlewareAfterGuard(middlewareAfter, {
+            const afterHook = middlewareAfterFor?.(route.routeId)
+            const afterGuard = afterHook
+              ? createMiddlewareAfterGuard(afterHook, {
                   assistantId: createRouteAssistantId(route.routeId, route.mode),
                   context: middlewareResult.context,
                   messages: b4Input.messages.map(toAfterMessage),
@@ -1404,8 +1433,8 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
               },
               clientToolNames,
             )
-            for await (const event of toAguiEvents(
-              normalizeB4Stream(liveTappedStream, clientToolNames),
+            for await (const mapped of toAguiEvents(
+              observeThrown(normalizeB4Stream(liveTappedStream, clientToolNames), keepThrown),
               {
                 threadId,
                 runId: input.runId,
@@ -1425,14 +1454,24 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
                 // Keyed on the client-supplied runId: a client that reused a
                 // runId on this thread could be shown a stray row from that
                 // earlier run, which AG-UI clients never do.
-                pendingToolCallIds: async () =>
-                  sawInterrupt && clientToolStore
-                    ? (await clientToolStore.listOutstanding(threadId))
-                        .filter((row) => row.runId === input.runId)
-                        .map((row) => row.toolCallId)
-                    : [],
+                pendingToolCallIds: async () => {
+                  if (!sawInterrupt || !clientToolStore) return []
+                  try {
+                    return (await clientToolStore.listOutstanding(threadId))
+                      .filter((row) => row.runId === input.runId)
+                      .map((row) => row.toolCallId)
+                  } catch (error) {
+                    keepThrown(error)
+                    throw error
+                  }
+                },
               },
             )) {
+              // Nothing thrown here means the translator itself refused a chunk.
+              const event =
+                mapped.type === "RUN_ERROR"
+                  ? runError(thrown ? thrown.error : new Error(mapped.message), mapped.usage)
+                  : mapped
               if (
                 event.type === "RUN_FINISHED" &&
                 event.outcome?.type === "cancelled" &&
@@ -1546,22 +1585,9 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
               // failure. An already independent source error keeps precedence.
               // Hard-abort terminals already published retain their policy.
               if (deferredTerminal && terminalEvent?.type !== EventType.RUN_ERROR) {
-                const message =
-                  persistenceError instanceof Error
-                    ? persistenceError.message
-                    : String(persistenceError)
-                terminalEvent = {
-                  type: EventType.RUN_ERROR,
-                  message,
-                  ...(terminalEvent?.usage !== undefined ? { usage: terminalEvent.usage } : {}),
-                  ...(persistenceError instanceof Error &&
-                  "code" in persistenceError &&
-                  typeof persistenceError.code === "string"
-                    ? { code: persistenceError.code }
-                    : {}),
-                }
+                terminalEvent = runError(persistenceError, terminalEvent?.usage)
                 deferredTerminal = encodeAgUiEvent(terminalEvent, accept)
-                terminalChunk = { type: "done", output: { error: message } }
+                terminalChunk = { type: "done", output: { error: terminalEvent.message } }
                 observedStop = false
               }
             }
@@ -1600,13 +1626,11 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
           // out of the handler after headers were sent, tearing the stream down
           // rather than framing an error event.
           if (deferredTerminal)
-            liveTurn?.close({
-              type: "done",
-              output: {
-                error: error instanceof Error ? error.message : String(error),
-              },
-            })
-          controller.error(error)
+            liveTurn?.close({ type: "done", output: { error: RUN_FAILED_MESSAGE } })
+          logFailure(error)
+          // Not the cause: `@hono/node-server` writes a torn stream's message
+          // into the response.
+          controller.error(new Error(RUN_FAILED_MESSAGE))
         } finally {
           const releaseExecutionClaims = () => {
             releaseSignalListeners()
@@ -1942,6 +1966,36 @@ async function* unwrapAnswered(chunks: AsyncIterable<StreamChunk>): AsyncGenerat
     }
     throw answered ? answered.cause : error
   }
+}
+
+/** Pass-through tap that hands over what the stream threw, untouched and unread. */
+async function* observeThrown<T>(
+  chunks: AsyncIterable<T>,
+  onThrown: (error: unknown) => void,
+): AsyncGenerator<T> {
+  try {
+    yield* chunks
+  } catch (error) {
+    onThrown(error)
+    throw error
+  }
+}
+
+/**
+ * The client's `RUN_ERROR` text for an ending somebody chose: an `after` hook's
+ * `reject()`, or a request its route cannot serve. `undefined` for anything
+ * else that was thrown, whose words are for the operator's log only.
+ */
+function chosenError(
+  error: unknown,
+): { readonly message: string; readonly code?: string } | undefined {
+  try {
+    if (error instanceof MiddlewareAfterError) return { message: error.message, code: error.code }
+    if (error instanceof UnsupportedRequestError) return { message: error.message }
+  } catch {
+    // `instanceof` throws for a revoked Proxy, and anything can be thrown.
+  }
+  return undefined
 }
 
 /** The SDK-facing view of one inbound message: role, text, and the client's id when it sent one. */

@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process"
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
@@ -100,6 +101,68 @@ describe("b4 check emits error codes", () => {
     expect(result.stderr).toBe("")
     expect(result.exitCode).toBe(0)
   })
+
+  const middleware = (after: string) => ({
+    "src/middleware.ts": `export default { handle: () => ({ action: "continue" }), after: ${after} }\n`,
+  })
+
+  test("an unknown route in middleware after.routes → [B4_E1012] with docs link", async () => {
+    const appRoot = await createFixtureApp(middleware(`{ routes: ["/helo"], run: () => {} }`))
+    const result = await invoke(["check", "--cwd", appRoot])
+    expect(result.exitCode).toBe(1)
+    expect(result.stderr).toContain('after.routes names no registered route: "/helo"')
+    expect(result.stderr).toContain("Registered routes: /hello")
+    expect(result.stderr).toContain("[B4_E1012]")
+    expect(result.stderr).toContain("https://b4.run/docs/middleware#choosing-the-routes")
+  })
+
+  test("a valid middleware after passes check in either form", async () => {
+    for (const after of [`{ routes: ["/hello"], run: () => {} }`, "() => {}"]) {
+      const result = await invoke(["check", "--cwd", await createFixtureApp(middleware(after))])
+      expect(result.stderr).toBe("")
+      expect(result.exitCode).toBe(0)
+    }
+  })
+
+  test.each([
+    ['throw new Error("JWT_SECRET is not set")', "JWT_SECRET is not set"],
+    // A SyntaxError, but one only this environment causes.
+    ["JSON.parse(process.env.B4_TEST_NEVER_SET)", "is not valid JSON"],
+  ])(
+    "middleware that can't run here is reported, and check still passes: %s",
+    async (source, cause) => {
+      const result = await invoke([
+        "check",
+        "--cwd",
+        await createFixtureApp({ "src/middleware.ts": `${source}\n` }),
+      ])
+      expect(result.exitCode).toBe(0)
+      expect(result.stderr).toContain("middleware after.routes was not checked")
+      expect(result.stderr).toContain(cause)
+      expect(result.stderr).not.toContain("ungated")
+      expect(result.stdout).not.toContain("not checked")
+    },
+  )
+
+  // The real command, because Vitest's own module loader reports these errors differently.
+  test.each(["ts", "js"])(
+    "middleware.%s that doesn't parse fails check",
+    {
+      timeout: 30_000,
+    },
+    async (extension) => {
+      const appRoot = await createFixtureApp({
+        [`src/middleware.${extension}`]: "export default {\n",
+      })
+      const cli = join(import.meta.dirname, "../dist/index.js")
+      const result = spawnSync(process.execPath, [cli, "check", "--cwd", appRoot], {
+        encoding: "utf8",
+      })
+      expect(result.stderr).toContain(`src/middleware.${extension} failed to import`)
+      expect(result.stderr).toContain("[B4_E3004]")
+      expect(result.status).toBe(1)
+    },
+  )
 
   test("invalid delegation policy → [B4_E1004] with docs link", async () => {
     const appRoot = await createFixtureApp({
