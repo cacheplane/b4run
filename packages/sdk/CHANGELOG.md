@@ -1,5 +1,22 @@
 # @b4run/sdk
 
+## 0.15.21
+
+### Patch Changes
+
+- b737dcc: A middleware `after` hook now decides the answer of an `agent` route that exports its own compiled LangGraph graph or a plain function, over AG-UI. For a graph without a checkpointer, the thread, its history, `RUN_FINISHED.result` and the graph's next turn all hold what the hook decided, and the original answer is never saved. On the default storage the hook didn't run for these graphs before, so check that yours handles those routes. An `after` hook, whatever it decides for a route, now also holds these graphs' steps in memory from the first assistant text that calls no tools until the run ends, so thread reads and `/threads/:thread_id/stream` show nothing new until then, and a killed process loses those steps, including the record of tools that already ran. To exempt a route, leave it out of `after.routes`. For a plain function, `RUN_FINISHED.result` follows the hook. A graph with its own checkpointer still keeps its own answer.
+- 1bad7b4: A middleware `after` hook can now name the routes it applies to: `after: { routes: ["/chat", "/support/[tenant]"], run }`. Every other route runs as if the app had no `after` hook: the hook isn't called, text streams as the model writes it, and a graph's steps are saved as they happen. Entries are registered route ids, matched exactly. An entry that matches no route, an empty list or a wrong shape stops the server from starting, and fails `b4 check` and `b4 build`, with the new code `B4_E1012`. Both commands now import the middleware file to read the list. Neither reads `.env`, so if the file needs a secret at import, they say on stderr that the list wasn't checked and carry on. `b4 check` now fails on a middleware file that doesn't parse. `after: fn` still applies to every route.
+- f18a394: The thread now keeps what a middleware `after` hook decided. When the hook replaces an agent's answer, the replacement is what's saved, what `RUN_FINISHED.result` carries and what the model reads on the next turn. When it rejects the answer, the thread keeps the rejection text the client was shown. When it throws, the thread keeps an empty message, and the server logs the failure. The next turn works after both. The original answer is no longer saved. Before this, the hook changed only the live stream. This covers `agent()` routes over AG-UI. Agent Protocol runs don't call the hook. Threads saved by earlier versions keep the messages they have.
+- b737dcc: Shutdown no longer waits without limit for a route that ignores its abort signal. Five seconds after the 30 second shutdown limit cuts a run off, the runtime stops waiting for its route, records the run as `server_shutdown`, logs the thread, run and route, and refuses anything the route still writes to the thread. The generated `server.mjs` then exits even if such code is still running. Rebuild with `b4 build` to get that exit.
+
+  A thrown value that can't be read, such as an error with a throwing `code` or `message` getter or a revoked Proxy, now ends its run like any other failure. Before, such a run could end as `execution_lost`, and an AG-UI response on the Hono and Vercel targets broke off without a `RUN_ERROR`.
+
+- f18a394: Route params now reach your code on a server. Call a dynamic route with its segments filled in, such as `/support/acme#agent` for `/support/[tenant]#agent`, over the Agent Protocol or AG-UI. Tools, constraints, delegation rules and middleware then see `params.tenant` as `"acme"`, including after an approval or a restart. The values come only from that address, never from the request body. The bracketed id still works and carries no params; the server logs a warning the first time a route is called that way. `b4 run --url` calls the filled-in address when the input has the values. `B4ToolContext` and the middleware `after` hook now include `params`.
+
+  On a host without a durable runtime, an AG-UI turn on an existing thread now also needs middleware to admit the caller to every route that wrote to the thread. It returns 404 otherwise, as the durable runtime does.
+
+  `b4 check`, `b4 dev` and `b4 build` now reject a route folder whose param name the run config already uses, such as `[thread_id]` or `[checkpoint_id]` (`B4_E1011`).
+
 ## 0.15.20
 
 ### Patch Changes

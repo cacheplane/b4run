@@ -1,5 +1,31 @@
 # @b4run/langchain
 
+## 0.15.21
+
+### Patch Changes
+
+- b737dcc: A middleware `after` hook now decides the answer of an `agent` route that exports its own compiled LangGraph graph or a plain function, over AG-UI. For a graph without a checkpointer, the thread, its history, `RUN_FINISHED.result` and the graph's next turn all hold what the hook decided, and the original answer is never saved. On the default storage the hook didn't run for these graphs before, so check that yours handles those routes. An `after` hook, whatever it decides for a route, now also holds these graphs' steps in memory from the first assistant text that calls no tools until the run ends, so thread reads and `/threads/:thread_id/stream` show nothing new until then, and a killed process loses those steps, including the record of tools that already ran. To exempt a route, leave it out of `after.routes`. For a plain function, `RUN_FINISHED.result` follows the hook. A graph with its own checkpointer still keeps its own answer.
+- f18a394: The thread now keeps what a middleware `after` hook decided. When the hook replaces an agent's answer, the replacement is what's saved, what `RUN_FINISHED.result` carries and what the model reads on the next turn. When it rejects the answer, the thread keeps the rejection text the client was shown. When it throws, the thread keeps an empty message, and the server logs the failure. The next turn works after both. The original answer is no longer saved. Before this, the hook changed only the live stream. This covers `agent()` routes over AG-UI. Agent Protocol runs don't call the hook. Threads saved by earlier versions keep the messages they have.
+- f18a394: Log why a Run failed. When a Run fails with an error, the server writes one `B4.run run failed` line to stderr with the thread, run and route, the error's class and message, the provider's HTTP status, error code and request id, and for a failed model call the model id and the number of attempts. A Run found lost after a crash is logged with `reason=execution_lost`. Set `B4_LOG_ERROR_MESSAGE_DISABLED=1` to leave the error's message out. A throwing middleware `after` hook keeps its own `B4.run middleware after hook failed` line, and `b4 dev` now shows its server's stderr. What clients receive is unchanged.
+- f18a394: Stop telling an agent to call built-in tools it doesn't have. Built-in prompt text, tool descriptions and offloaded-result previews now depend on the agent's own tools, for subagents and for any route that denies a tool. By default a subagent sees its plan as read-only, isn't told about skills it can't load, and is told when the rest of a long result isn't available to it. Add the tool to `tools.allow` in the subagent to get the full behavior back. `b4 check` now warns about `skills/` without `readSkill`, `plan.md` without `writeTodos`, and offloaded results without `readFile`.
+- f18a394: Route params now reach your code on a server. Call a dynamic route with its segments filled in, such as `/support/acme#agent` for `/support/[tenant]#agent`, over the Agent Protocol or AG-UI. Tools, constraints, delegation rules and middleware then see `params.tenant` as `"acme"`, including after an approval or a restart. The values come only from that address, never from the request body. The bracketed id still works and carries no params; the server logs a warning the first time a route is called that way. `b4 run --url` calls the filled-in address when the input has the values. `B4ToolContext` and the middleware `after` hook now include `params`.
+
+  On a host without a durable runtime, an AG-UI turn on an existing thread now also needs middleware to admit the caller to every route that wrote to the thread. It returns 404 otherwise, as the durable runtime does.
+
+  `b4 check`, `b4 dev` and `b4 build` now reject a route folder whose param name the run config already uses, such as `[thread_id]` or `[checkpoint_id]` (`B4_E1011`).
+
+- f18a394: Send the comment on a tool's input field to the model, on every provider. A call whose input fails the tool's schema now finishes as failed, with the error the model read, instead of staying open on the AG-UI stream. After an Agent Protocol Run, a rejected call and a tool that threw are marked failed in the stream, the thread's activity and the AG-UI snapshot. When one call waits for approval, AG-UI sends the results of the calls beside it right away. A restored thread shows a client tool under the client's own name.
+- Updated dependencies [b737dcc]
+- Updated dependencies [1bad7b4]
+- Updated dependencies [f18a394]
+- Updated dependencies [b737dcc]
+- Updated dependencies [f18a394]
+- Updated dependencies [b737dcc]
+- Updated dependencies [f18a394]
+  - @b4run/sdk@0.15.21
+  - @b4run/core@0.15.21
+  - @b4run/workspace@0.15.21
+
 ## 0.15.20
 
 ### Patch Changes
