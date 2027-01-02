@@ -19,12 +19,21 @@ hook](/docs/middleware#where-the-hook-doesnt-run).
 This includes `agent` routes that export [their own compiled graph or plain
 function](/docs/middleware#your-own-graph-or-function). On the default storage, a
 compiled graph's run never called the hook before. It does now, so check that your
-hook handles those routes, for example by looking at `routeId`. Whatever the hook
-decides, an app with an `after` hook now holds these graphs' steps in memory from
+hook handles those routes. Whatever the hook decides, an app with an `after` hook
+now holds these graphs' steps in memory from
 the first assistant text that calls no tools until the run ends: thread reads and
 `/threads/:thread_id/stream` show nothing new until then, and a killed process
 loses those steps, including the record of tools that already ran. A graph with its
 own checkpointer still keeps its own answer.
+
+To keep a route as it was, for example a long-running graph, list only the routes
+the hook is for: `after: { routes: ["/chat"], run }`. [Every other
+route](/docs/middleware#choosing-the-routes) runs as if the app had no `after`
+hook. A plain `after` function still applies to every route.
+
+`b4 check` and `b4 build` now import `src/middleware.ts` to check that list, and
+neither reads `.env`. If the file fails to run there, they say the list wasn't
+checked and carry on. A file that doesn't parse now fails `b4 check`.
 
 ## Run errors on Hono and Vercel no longer show the cause (unreleased)
 

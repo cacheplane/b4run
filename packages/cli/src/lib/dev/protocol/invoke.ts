@@ -295,9 +295,10 @@ export async function invokeProtocolRoute(
         })
       : undefined
   const native = accepted?.value
+  const afterHook = native && options.middlewareAfterFor?.(route.routeId)
   const guard =
-    native && options.middlewareAfter
-      ? createMiddlewareAfterGuard(options.middlewareAfter, {
+    native && afterHook
+      ? createMiddlewareAfterGuard(afterHook, {
           assistantId: createRouteAssistantId(route.routeId, route.mode),
           routeId: route.routeId,
           params: route.params ?? {},

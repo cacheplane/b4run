@@ -111,6 +111,7 @@ export { defineMemory } from "./memory.js"
 export type {
   B4Middleware,
   ContinueResult,
+  MiddlewareAfterDefinition,
   MiddlewareAfterHook,
   MiddlewareAfterMessage,
   MiddlewareAfterResult,

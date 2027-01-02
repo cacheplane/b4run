@@ -83,6 +83,11 @@ export const B4_ERRORS = {
     title: "Route folder uses a reserved param name",
     docsPath: "/docs/cli#b4-check",
   },
+  B4_E1012: {
+    code: "B4_E1012",
+    title: "Invalid middleware after routes",
+    docsPath: "/docs/middleware#choosing-the-routes",
+  },
   B4_E2001: {
     code: "B4_E2001",
     title: "Sandbox unavailable",

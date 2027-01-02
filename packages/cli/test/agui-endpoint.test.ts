@@ -213,7 +213,9 @@ async function setupControlledServer(controlled: ControlledServerOptions): Promi
         ({ getTuple: async () => undefined } as unknown as BaseCheckpointSaver),
       liveTurnHub: controlled.liveTurnHub ?? createLiveTurnHub(),
       middleware: controlled.middleware,
-      ...(controlled.middlewareAfter ? { middlewareAfter: controlled.middlewareAfter } : {}),
+      ...(controlled.middlewareAfter
+        ? { middlewareAfterFor: () => controlled.middlewareAfter }
+        : {}),
       registry: {
         appRoot,
         entries,

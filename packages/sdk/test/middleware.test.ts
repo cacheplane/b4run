@@ -90,6 +90,23 @@ describe("defineMiddleware() — after hook", () => {
     expect(defineMiddleware(definition)).toBe(definition)
   })
 
+  test("after may list the routes it applies to", () => {
+    // Written inline, so the hook's argument is typed by the definition in both forms.
+    const some = defineMiddleware({
+      handle: () => allow(),
+      after: {
+        routes: ["/support/[tenant]"],
+        run: async ({ finalMessage }) => ({ finalMessage: finalMessage.trim() }),
+      },
+    })
+    const every = defineMiddleware({
+      handle: () => allow(),
+      after: async ({ finalMessage }) => ({ finalMessage: finalMessage.trim() }),
+    })
+    expect(some.after.routes).toEqual(["/support/[tenant]"])
+    expect(every.after).toBeTypeOf("function")
+  })
+
   test("after may return nothing to leave the final message untouched", () => {
     const definition = {
       handle: () => allow(),

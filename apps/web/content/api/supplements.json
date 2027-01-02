@@ -997,6 +997,7 @@
     "ContinueResult": "Continue middleware execution with optional context.",
     "B4Middleware": "Define the middleware export contract: a handler or a lifecycle definition.",
     "MiddlewareDefinition": "Define middleware with `setup`, `dispose`, `handle`, and `after`.",
+    "MiddlewareAfterDefinition": "Apply an `after` hook to some routes only.",
     "MiddlewareAfterHook": "Validate or replace the final assistant message of an AG-UI run.",
     "MiddlewareAfterRun": "Describe what `after` receives: the final message and the allowed context.",
     "MiddlewareAfterResult": "Express an `after` decision: keep, replace, or reject.",

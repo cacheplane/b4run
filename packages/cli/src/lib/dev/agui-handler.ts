@@ -14,7 +14,6 @@ import type { PermissionsStore } from "@b4run/permissions"
 import type {
   B4MessageContent,
   ClientToolRecorder,
-  MiddlewareAfterHook,
   MiddlewareAfterMessage,
   MiddlewareHandler,
   MiddlewareRequest,
@@ -74,7 +73,7 @@ import {
 } from "./client-tool-runtime.js"
 import { type ClientToolTurn, resolveClientToolTurn } from "./client-tool-turn.js"
 import type { LiveTurnHub, LiveTurnProducer } from "./live-turn-hub.js"
-import { headersToRecord, runMiddleware } from "./middleware.js"
+import { headersToRecord, type MiddlewareAfterFor, runMiddleware } from "./middleware.js"
 import {
   AnsweredRunError,
   createMiddlewareAfterGuard,
@@ -157,11 +156,12 @@ export interface AgUiFetchRequestOptions {
   readonly liveTurnHub: LiveTurnHub
   readonly middleware: MiddlewareHandler | undefined
   /**
-   * The middleware's final-message hook, when its definition has one. Wraps
-   * the route stream so the final assistant message reaches the client only
-   * once the hook has answered; absent, the stream is not wrapped at all.
+   * Finds the middleware's final-message hook for the route, when its
+   * definition has one. Wraps the route stream so the final assistant message
+   * reaches the client only once the hook has answered; absent, or for a route
+   * the hook does not apply to, the stream is not wrapped at all.
    */
-  readonly middlewareAfter?: MiddlewareAfterHook
+  readonly middlewareAfterFor?: MiddlewareAfterFor
   /**
    * Boot-resolved permissions store (or a per-request factory in dev),
    * forwarded into route execution so no per-request store construction is
@@ -387,7 +387,7 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
     getMemoryStore,
     liveTurnHub,
     middleware,
-    middlewareAfter,
+    middlewareAfterFor,
     permissionsStore,
     registry,
     resumeClaims,
@@ -1368,8 +1368,9 @@ export async function handleAgUiFetchRequest(options: AgUiFetchRequestOptions): 
       async start(controller) {
         try {
           try {
-            const afterGuard = middlewareAfter
-              ? createMiddlewareAfterGuard(middlewareAfter, {
+            const afterHook = middlewareAfterFor?.(route.routeId)
+            const afterGuard = afterHook
+              ? createMiddlewareAfterGuard(afterHook, {
                   assistantId: createRouteAssistantId(route.routeId, route.mode),
                   context: middlewareResult.context,
                   messages: b4Input.messages.map(toAfterMessage),

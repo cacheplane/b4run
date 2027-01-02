@@ -97,9 +97,22 @@ describe("bindMiddleware", () => {
 
   test("exposes no after hook for a plain function or a definition without one", () => {
     const fn: B4Middleware = async () => ({ action: "continue" })
-    expect(bindMiddleware(fn, ctx).after).toBeUndefined()
-    expect(bindMiddleware({ handle: () => ({ action: "continue" }) }, ctx).after).toBeUndefined()
-    expect(bindMiddleware(undefined, ctx).after).toBeUndefined()
+    expect(bindMiddleware(fn, ctx).afterFor).toBeUndefined()
+    expect(bindMiddleware({ handle: () => ({ action: "continue" }) }, ctx).afterFor).toBeUndefined()
+    expect(bindMiddleware(undefined, ctx).afterFor).toBeUndefined()
+  })
+
+  test("finds the after hook only for the routes it lists", () => {
+    const bound = bindMiddleware(
+      {
+        handle: () => ({ action: "continue" }),
+        after: { routes: ["/support/[tenant]"], run: () => undefined },
+      },
+      ctx,
+    )
+    expect(bound.afterFor?.("/support/[tenant]")).toBeDefined()
+    expect(bound.afterFor?.("/support")).toBeUndefined()
+    expect(bound.afterFor?.("/chat")).toBeUndefined()
   })
 
   test("binds a definition's after hook behind the same lazy setup", async () => {
@@ -117,8 +130,8 @@ describe("bindMiddleware", () => {
       },
       ctx,
     )
-    expect(bound.after).toBeDefined()
-    const result = await bound.after?.({
+    expect(bound.afterFor).toBeDefined()
+    const result = await bound.afterFor?.("/chat")?.({
       assistantId: "/chat#agent",
       context: undefined,
       finalMessage: "hi",

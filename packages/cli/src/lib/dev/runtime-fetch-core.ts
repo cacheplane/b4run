@@ -6,7 +6,6 @@ import type {
   ApprovalGrantMode,
   AuthDefinition,
   InterruptGrantStore,
-  MiddlewareAfterHook,
   MiddlewareHandler,
   ThreadAccessPolicy,
 } from "@b4run/sdk"
@@ -57,7 +56,7 @@ import {
 } from "./client-tool-runtime.js"
 import { applyCorsHeaders, corsPreflightResponse, resolveCorsPolicy } from "./cors.js"
 import { createLiveTurnHub, type LiveTurnHub } from "./live-turn-hub.js"
-import { bindMiddleware } from "./middleware.js"
+import { bindMiddleware, type MiddlewareAfterFor, validateMiddlewareAfter } from "./middleware.js"
 import { createPendingResumeClaims, type PendingResumeClaims } from "./pending-interrupts.js"
 import { ProtocolError, protocolErrorResponse } from "./protocol/errors.js"
 import { createProtocolRoutes } from "./protocol/routes.js"
@@ -483,16 +482,19 @@ export async function bootRuntimeFetchHandler(
   // Bound here, once per runtime: a lifecycle definition (`setup`/`dispose`)
   // becomes a plain handler with its lazy `setup` folded in, and its `dispose`
   // is what `close()` below drives. Nothing past this line sees the definition.
-  const boundMiddleware = bindMiddleware(
+  const appMiddleware =
     options.middleware ??
-      options.modules?.middleware ??
-      // Middleware is optional by contract, so a runtime with no filesystem
-      // fallback resolves "none" rather than failing the boot.
-      (await fallbacks?.loadMiddleware(options.appRoot)),
-    { appRoot: options.appRoot },
+    options.modules?.middleware ??
+    // Middleware is optional by contract, so a runtime with no filesystem
+    // fallback resolves "none" rather than failing the boot.
+    (await fallbacks?.loadMiddleware(options.appRoot))
+  validateMiddlewareAfter(
+    appMiddleware,
+    registry.entries.map((entry) => entry.routeId),
   )
+  const boundMiddleware = bindMiddleware(appMiddleware, { appRoot: options.appRoot })
   const middleware = boundMiddleware.handler
-  const middlewareAfter = boundMiddleware.after
+  const middlewareAfterFor = boundMiddleware.afterFor
   // After the request drain, so a `dispose` never ends a pool a request is
   // still using. A rejection is the operator's to see, not a reason to wedge
   // shutdown: the process is exiting either way.
@@ -1110,7 +1112,7 @@ export async function bootRuntimeFetchHandler(
         ? { webhookTransport: options.webhookTransport }
         : {}),
       websocket,
-      ...(middlewareAfter ? { middlewareAfter } : {}),
+      ...(middlewareAfterFor ? { middlewareAfterFor } : {}),
       nativeStores: (request) => ({
         threadsStore: getThreadsStore(request),
         checkpointer: getCheckpointer(request),
@@ -1155,7 +1157,7 @@ export async function bootRuntimeFetchHandler(
       getThreadsStore,
       liveTurnHub,
       middleware,
-      ...(middlewareAfter ? { middlewareAfter } : {}),
+      ...(middlewareAfterFor ? { middlewareAfterFor } : {}),
       registry,
       resumeClaims,
       threadAccess,
@@ -1600,8 +1602,8 @@ export function buildRouteTable(ctx: {
   readonly getThreadsStore: (request: Request) => ThreadsStore
   readonly liveTurnHub: LiveTurnHub
   readonly middleware: MiddlewareHandler | undefined
-  /** The middleware's final-message hook; only the AG-UI route consumes it. */
-  readonly middlewareAfter?: MiddlewareAfterHook
+  /** Finds the middleware's final-message hook; only the AG-UI route consumes it. */
+  readonly middlewareAfterFor?: MiddlewareAfterFor
   readonly registry: RuntimeRegistry
   /**
    * The boot-resolved policy. `buildRouteTable` runs before any request exists,
@@ -1637,7 +1639,7 @@ export function buildRouteTable(ctx: {
     getThreadsStore,
     liveTurnHub,
     middleware,
-    middlewareAfter,
+    middlewareAfterFor,
     registry,
     threadAccess,
     getShutdownSignal,
@@ -1693,7 +1695,7 @@ export function buildRouteTable(ctx: {
           getMemoryStore: () => getMemoryStoreFor(request),
           liveTurnHub,
           middleware,
-          ...(middlewareAfter ? { middlewareAfter } : {}),
+          ...(middlewareAfterFor ? { middlewareAfterFor } : {}),
           permissionsStore: getPermissionsStore(request),
           registry,
           resumeClaims,

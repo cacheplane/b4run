@@ -64,7 +64,7 @@ export type ProtocolBoot = Pick<
     "policy" | "shutdown" | "apAttachMaxViewers" | "apSseHeartbeatIntervalMs"
   > & {
     readonly protocolLimits: ProtocolLimits
-    readonly middlewareAfter?: import("@b4run/sdk").MiddlewareAfterHook
+    readonly middlewareAfterFor?: import("../middleware.js").MiddlewareAfterFor
     readonly websocket?: boolean
     readonly nodeLifetime?: boolean
     readonly webhookTransport?: typeof import("../../runtime/webhook-transport.js").createWebhookTransport
